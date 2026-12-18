@@ -109,24 +109,33 @@ def verificar_credenciales_usuario(usuario, contrasena, rol_id=None):
                 SELECT u.idusuarios, u.nomusuario, u.idcolaboradores_id,
                        c.idroles_id, r.nomroles,
                        p.nombres, p.apellido1, p.apellido2,
-                       CONVERT(AES_DECRYPT(u.contra, 'pass') USING utf8) AS contraseña_descifrada
+                       AES_DECRYPT(u.contra, 'pass') AS contraseña_descifrada
                 FROM usuarios u
                 INNER JOIN colaboradores c ON u.idcolaboradores_id = c.idcolaboradores
                 INNER JOIN roles_colaboradores r ON c.idroles_id = r.idroles
                 INNER JOIN personas p ON c.idpersonas_id = p.idpersonas
                 WHERE u.nomusuario = %s
-                AND CONVERT(AES_DECRYPT(u.contra, 'pass') USING utf8) = %s
             """
             
             # Si se proporciona rol_id, agregarlo a la consulta
-            params = [usuario, contrasena]
+            params = [usuario]
             if rol_id:
                 query += " AND c.idroles_id = %s"
                 params.append(rol_id)
             
             cursor.execute(query, params)
-            result = cursor.fetchone()
-            
+            filas = cursor.fetchall()
+
+            # La contraseña se compara en Python (funciona igual en MySQL y SQLite)
+            result = None
+            for fila in filas:
+                descifrada = fila[8]
+                if isinstance(descifrada, (bytes, bytearray, memoryview)):
+                    descifrada = bytes(descifrada).decode('utf-8', errors='ignore')
+                if descifrada == contrasena:
+                    result = fila
+                    break
+
             if result:
                 apellidos = f"{result[6]}"
                 if result[7]:  # Si hay apellido2

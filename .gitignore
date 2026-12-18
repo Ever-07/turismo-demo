@@ -19,3 +19,9 @@ Thumbs.db
 !.env.example
 media/
 staticfiles/
+
+# Carpetas que no deben subirse
+imagenes/
+SUBIR_A_GITHUB/
+_to_delete/
+demo.sqlite3
