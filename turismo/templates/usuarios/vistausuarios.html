@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Usuarios {% endblock %}
+
+{% block contenido %}
+    <div class="container">
+    <h3 class="mb-4"><i class="bi bi-people"></i> Usuarios</h3>
+
+    <!-- Formulario de búsqueda -->
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-6">
+        <input type="text" class="form-control" name="q" placeholder="Buscar por usuario, nombre o rol..." value="">
+        </div>
+        <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-search"></i> Buscar
+        </button>
+        </div>
+        <div class="col-md-2">
+        <a href="#" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </a>
+        </div>
+        <div class="col-md-2">
+        <a href="{% url 'crear_usuario' %}" class="btn btn-success w-100">
+            <i class="bi bi-person-plus"></i> Registrar usuario
+        </a>
+        </div>
+    </form>
+
+    <!-- Tabla simulada -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+        <thead class="table-primary">
+            <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Nombre completo</th>
+            <th>Correo</th>
+            <th>Estado</th>
+            <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in usuarios %}
+            <tr>
+                <td>{{ u.idusuarios }}</td>
+                <td>{{ u.nomusuario }}</td>
+                <td>{{ u.idcolaboradores.idroles.nomroles }}</td>
+                <td>
+                {{ u.idcolaboradores.idpersonas.nombres }}
+                {{ u.idcolaboradores.idpersonas.apellido1 }}
+                {{ u.idcolaboradores.idpersonas.apellido2 }}
+                </td>
+                <td>{{ u.idcolaboradores.idpersonas.correo }}</td>
+                <td>
+                {% if u.idcolaboradores.idestados_colaboradores.nomtipo == "Activo" %}
+                    <span class="badge bg-success">Activo</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ u.idcolaboradores.idestados_colaboradores.nomtipo }}</span>
+                {% endif %}
+                </td>
+                <td class="text-center">
+                <a href="{% url 'editar_usuario' u.idusuarios %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i> Editar</a>
+                <a href="{% url 'dar_baja_usuario' u.idusuarios %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Dar de baja</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+
+        </table>
+    </div>
+    </div>
+{% endblock %}
+

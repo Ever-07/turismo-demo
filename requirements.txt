@@ -1,0 +1,5 @@
+Django>=4.2,<5
+mysqlclient>=2.2.0
+pillow
+qrcode[pil]
+reportlab>=3.6.12

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Reporte de Reservas{% endblock %}
+
+{% block contenido %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="text-primary fw-bold"><i class="bi bi-card-checklist"></i> Reporte de Reservas</h3>
+    <div>
+      <a href="{% url 'reportes' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left-circle"></i> Volver
+      </a>
+      <a href="{% url 'imprimir_reserva' %}?tipo_filtro={{ tipo_filtro }}&fecha_{{ tipo_filtro }}={{ valor_filtro }}" class="btn btn-danger ms-2">
+        <i class="bi bi-file-earmark-pdf-fill"></i> Imprimir
+      </a>
+    </div>
+  </div>
+
+  <form method="GET" id="filtro-form" class="row g-2 mb-4 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label fw-bold">Filtrar por fecha de reserva:</label>
+      <select class="form-select" id="filtro_opcion" name="tipo_filtro" onchange="cambiarFiltro()">
+        <option value="">Sin filtro</option>
+        <option value="dia" {% if tipo_filtro == 'dia' %}selected{% endif %}>Día</option>
+        <option value="mes" {% if tipo_filtro == 'mes' %}selected{% endif %}>Mes</option>
+        <option value="anio" {% if tipo_filtro == 'anio' %}selected{% endif %}>Año</option>
+      </select>
+    </div>
+
+    <div class="col-md-4" id="campo_filtro">
+      {% if tipo_filtro == "dia" %}
+        <label class="form-label fw-bold">Seleccionar día</label>
+        <input type="date" name="fecha_dia" class="form-control" value="{{ valor_filtro }}" required>
+      {% elif tipo_filtro == "mes" %}
+        <label class="form-label fw-bold">Seleccionar mes</label>
+        <input type="month" name="fecha_mes" class="form-control" value="{{ valor_filtro }}" required>
+      {% elif tipo_filtro == "anio" %}
+        <label class="form-label fw-bold">Seleccionar año</label>
+        <input type="number" name="fecha_anio" min="2000" class="form-control" placeholder="Ej. 2025" value="{{ valor_filtro }}" required>
+      {% endif %}
+    </div>
+
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-outline-primary w-100">
+        <i class="bi bi-search"></i> Aplicar Filtro
+      </button>
+    </div>
+  </form>
+
+  {% if reservas %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-secondary text-center">
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Paquete</th>
+            <th>Cantidad</th>
+            <th>F. Reserva</th>
+            <th>F. Viaje</th>
+            <th>Adelanto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservas %}
+            <tr>
+              <td class="text-center">{{ r.idreservas }}</td>
+              <td>
+                {% if r.idclientes.idpersonas %}
+                  {{ r.idclientes.idpersonas.nombres }} {{ r.idclientes.idpersonas.apellido1 }}
+                {% else %}
+                  {{ r.idclientes.idempresas.nomenpresa }}
+                {% endif %}
+              </td>
+              <td>{{ r.idpaquetes.nompaquete|truncatechars:30 }}</td>
+              <td class="text-center">{{ r.cantidadper }}</td>
+              <td class="text-center">{{ r.fechareser|date:"d/m/Y" }}</td>
+              <td class="text-center">{{ r.fechaviaje|date:"d/m/Y" }}</td>
+              <td class="text-end">S/. {{ r.adelanto }}</td>
+              <td class="text-center">{{ r.idestados_reservas.nomestado }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-secondary fw-bold text-end">
+            <td colspan="6" class="text-start">Totales:</td>
+            <td>S/. {{ total_adelanto }}</td>
+            <td class="text-center">{{ total_reservas }} reservas</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center">No hay reservas registradas para mostrar.</div>
+  {% endif %}
+</div>
+
+<script>
+  function cambiarFiltro() {
+    const opcion = document.getElementById('filtro_opcion').value;
+    const campo = document.getElementById('campo_filtro');
+    campo.innerHTML = ''; // Limpiar
+
+    if (opcion === 'dia') {
+      campo.innerHTML = `
+        <label class="form-label fw-bold">Seleccionar día</label>
+        <input type="date" name="fecha_dia" class="form-control" required>
+      `;
+    } else if (opcion === 'mes') {
+      campo.innerHTML = `
+        <label class="form-label fw-bold">Seleccionar mes</label>
+        <input type="month" name="fecha_mes" class="form-control" required>
+      `;
+    } else if (opcion === 'anio') {
+      campo.innerHTML = `
+        <label class="form-label fw-bold">Seleccionar año</label>
+        <input type="number" name="fecha_anio" min="2000" class="form-control" placeholder="Ej. 2025" required>
+      `;
+    }
+  }
+
+  window.onload = function () {
+    const campoFiltro = document.getElementById('campo_filtro');
+    if (!campoFiltro.innerHTML.trim()) {
+      cambiarFiltro();
+    }
+
+    document.getElementById("filtro-form").addEventListener("submit", function(e) {
+      const tipo = document.getElementById("filtro_opcion").value;
+      if (tipo) {
+        const input = document.querySelector("[name='fecha_" + tipo + "']");
+        if (!input || !input.value) {
+          e.preventDefault();
+          alert("Por favor, ingresa una fecha válida para el filtro seleccionado.");
+          return false;
+        }
+      }
+    });
+  };
+</script>
+{% endblock %}

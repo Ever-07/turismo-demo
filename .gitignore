@@ -1,0 +1,21 @@
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# VSCode
+.vscode/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de entorno
+*.env
+
+# Claves y datos locales (NUNCA subir)
+.env
+.env.*
+!.env.example
+media/
+staticfiles/

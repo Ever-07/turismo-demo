@@ -1,0 +1,204 @@
+{% load static %}
+{% load qr_generator %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Boleta de Venta</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom right, #f0f8ff, #e8f0fe);
+            color: #212529;
+            margin: 0;
+            padding: 20px;
+        }
+        .boleta {
+            background-color: #fff;
+            max-width: 850px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-top: 5px solid #0d6efd;
+            position: relative;
+        }
+        .logo {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+        }
+        .logo img {
+            width: 100px;
+        }
+        .titulo {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0d6efd;
+            margin-top: 15px;
+        }
+        .subtitulo {
+            text-align: center;
+            font-size: 15px;
+            color: #6c757d;
+            margin-bottom: 25px;
+        }
+        .datos-cliente, .resumen, .detalles, .qr {
+            margin-top: 30px;
+        }
+        .box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            background: #f1f8ff;
+            border: 1px solid #d0e3ff;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .box p {
+            margin: 0;
+            font-size: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: center;
+            font-size: 15px;
+        }
+        th {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+        .qr {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .qr p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .qr img {
+            margin-top: 10px;
+        }
+        .mensaje-final {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #198754;
+            text-align: center;
+        }
+        .print-btn, .back-btn {
+            margin-top: 30px;
+            display: block;
+            width: 100%;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .print-btn {
+            background: linear-gradient(to right, #198754, #28a745);
+        }
+        .print-btn:hover {
+            background: linear-gradient(to right, #157347, #218838);
+        }
+        .back-btn {
+            background: linear-gradient(to right, #6c757d, #495057);
+        }
+        .back-btn:hover {
+            background: linear-gradient(to right, #5a6268, #343a40);
+        }
+    </style>
+</head>
+<body>
+<div class="boleta">
+    <div class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="Logo Empresa">
+    </div>
+
+    <div class="titulo">Wiracocha Perú Travel & Expeditions S.R.L.</div>
+    <div class="subtitulo">Huaraz - 2025</div>
+
+    <div class="datos-cliente">
+        <h5>👤 Datos del Cliente</h5>
+        <div class="box">
+            {% if venta.idreservas.idclientes.idpersonas %}
+                <p><strong>Cliente:</strong> {{ venta.idreservas.idclientes.idpersonas.nombres }} {{ venta.idreservas.idclientes.idpersonas.apellido1 }} {{ venta.idreservas.idclientes.idpersonas.apellido2 }}</p>
+                <p><strong>Tipo Documento:</strong> {{ venta.idreservas.idclientes.idpersonas.idtipos_docs.nombre_doc }}</p>
+                <p><strong>Nro Documento:</strong> {{ venta.idreservas.idclientes.idpersonas.nrodoc }}</p>
+                <p><strong>Teléfono:</strong> {{ venta.idreservas.idclientes.idpersonas.telefono }}</p>
+                <p><strong>Correo:</strong> {{ venta.idreservas.idclientes.idpersonas.correo }}</p>
+            {% elif venta.idreservas.idclientes.idempresas %}
+                <p><strong>Empresa:</strong> {{ venta.idreservas.idclientes.idempresas.nomenpresa }}</p>
+                <p><strong>RUC:</strong> {{ venta.idreservas.idclientes.idempresas.ruc }}</p>
+                <p><strong>Teléfono:</strong> {{ venta.idreservas.idclientes.idempresas.celempresa }}</p>
+                <p><strong>Dirección:</strong> {{ venta.idreservas.idclientes.idempresas.dirempresa }}</p>
+            {% endif %}
+            <p><strong>Fecha de Venta:</strong> {{ venta.fechaventa|date:"d/m/Y" }}</p>
+            <p><strong>Código de Venta:</strong> {{ venta.codigo_venta }}</p>
+        </div>
+    </div>
+
+    <div class="detalles">
+        <h5>🧳 Detalles del Paquete y Servicios</h5>
+        <table>
+            <thead>
+                <tr>
+                    <th>CANT.</th>
+                    <th>DESCRIPCIÓN</th>
+                    <th>P. UNIT.</th>
+                    <th>IMPORTE</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ venta.idreservas.cantidadper }}</td>
+                    <td>{{ venta.idreservas.idpaquetes.nompaquete }}</td>
+                    <td>S/. {{ venta.idreservas.idpaquetes.preciopaquete }}</td>
+                    <td>S/. {{ venta.idreservas.cantidadper|floatformat:2|add:"0"|floatformat:2|floatformat:0|add:venta.idreservas.idpaquetes.preciopaquete|floatformat:2 }}</td>
+                </tr>
+                {% for item in detalles %}
+                <tr>
+                    <td>{{ item.cantidad }}</td>
+                    <td>{{ item.idservicios.nomproduc }}</td>
+                    <td>S/. {{ item.preciounitario }}</td>
+                    <td>S/. {{ item.subtotalservi }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="resumen">
+        <h5>💵 Resumen de Pago</h5>
+        <div class="box">
+            <p><strong>Subtotal:</strong> S/. {{ venta.subtotalventa }}</p>
+            <p><strong>IGV (18%):</strong> S/. {{ venta.igv }}</p>
+            <p><strong>Descuento:</strong> S/. {{ venta.descuento }}</p>
+            <p><strong>Total a Pagar:</strong> <strong>S/. {{ venta.pagofinal }}</strong></p>
+            <p><strong>Restante por pagar:</strong> S/. {{ venta.restantepago }}</p>
+        </div>
+    </div>
+
+    <div class="qr">
+        <p><strong>Escanea el código QR para más información</strong></p>
+        <img src="{% generar_qr venta_url %}" alt="QR Venta" width="130" height="130">
+        <div class="mensaje-final">
+            🏞️ ¡Gracias por su compra en Wiracocha Perú Travel!<br>
+            ¡Vuelva pronto para una nueva aventura inolvidable!
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">🖨️ Imprimir Boleta</button>
+    <a href="{% url 'conclusion' %}" class="back-btn">🔙 Volver</a>
+</div>
+</body>
+</html>

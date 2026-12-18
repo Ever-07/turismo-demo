@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Crear Usuario{% endblock %}
+
+{% block contenido %}
+<div class="container mt-4 animate__animated animate__fadeInUp">
+  <div class="card shadow-lg border-0">
+    <div class="card-header bg-primary text-white d-flex align-items-center">
+      <i class="bi bi-person-plus-fill me-2 fs-4"></i>
+      <h4 class="mb-0">Registrar Nuevo Usuario</h4>
+    </div>
+
+    <div class="card-body bg-light">
+      <!-- Mensajes -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="row">
+          <!-- Panel izquierdo: Datos del Usuario -->
+          <div class="col-md-6">
+            <fieldset class="border rounded-3 p-4 bg-white mb-4">
+              <legend class="float-none w-auto px-2 text-primary">👤 Datos del Usuario</legend>
+              
+              <!-- Datos del usuario usando el formulario base -->
+              {% include 'usuarios/formusuario.html' with formulario=form_usuario %}
+
+              <!-- Contraseña -->
+              <div class="mb-3">
+                <label for="contra" class="form-label fw-bold">Contraseña</label>
+                <input type="password" class="form-control" id="contra" name="contra" required 
+                       placeholder="Ingrese la contraseña">
+                <div class="form-text">La contraseña será encriptada automáticamente.</div>
+              </div>
+
+              <!-- Confirmar contraseña -->
+              <div class="mb-3">
+                <label for="confirmar_contra" class="form-label fw-bold">Confirmar Contraseña</label>
+                <input type="password" class="form-control" id="confirmar_contra" name="confirmar_contra" required 
+                       placeholder="Confirme la contraseña">
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Panel derecho: Selección de Colaborador -->
+          <div class="col-md-6">
+            <fieldset class="border rounded-3 p-4 bg-white mb-4">
+              <legend class="float-none w-auto px-2 text-primary">👨‍💼 Colaborador Asociado</legend>
+              
+              <div class="mb-3">
+                <label for="{{ form_usuario.idcolaboradores.id_for_label }}" class="form-label fw-bold">
+                  {{ form_usuario.idcolaboradores.label }}
+                </label>
+                {{ form_usuario.idcolaboradores }}
+                {% if form_usuario.idcolaboradores.errors %}
+                  <div class="text-danger small">{{ form_usuario.idcolaboradores.errors }}</div>
+                {% endif %}
+                <div class="form-text">
+                  Seleccione el colaborador que será asociado a este usuario. 
+                  Solo se muestran colaboradores activos sin usuario asignado.
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Panel de ayuda -->
+            <div class="card border-warning">
+              <div class="card-header bg-warning text-dark">
+                <i class="bi bi-lightbulb"></i> Ayuda
+              </div>
+              <div class="card-body">
+                <ul class="mb-0 small">
+                  <li>La foto de perfil es opcional</li>
+                  <li>El nombre de usuario debe ser único</li>
+                  <li>La contraseña será encriptada automáticamente</li>
+                  <li>Solo se pueden asignar colaboradores activos</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'usuarios' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Cancelar
+          </a>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle-fill"></i> Crear Usuario
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts adicionales -->
+<script>
+  // Vista previa de la foto
+  document.addEventListener('DOMContentLoaded', function() {
+    const fotoInput = document.querySelector('input[type="file"][name="foto"]');
+    const preview = document.getElementById('preview-foto');
+    
+    if (fotoInput && preview) {
+      fotoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            preview.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    // Validación de contraseñas
+    const contra = document.getElementById('contra');
+    const confirmar = document.getElementById('confirmar_contra');
+    
+    function validarContraseñas() {
+      if (contra.value !== confirmar.value) {
+        confirmar.setCustomValidity('Las contraseñas no coinciden');
+      } else {
+        confirmar.setCustomValidity('');
+      }
+    }
+    
+    if (contra && confirmar) {
+      contra.addEventListener('input', validarContraseñas);
+      confirmar.addEventListener('input', validarContraseñas);
+    }
+  });
+</script>
+
+{% endblock %}

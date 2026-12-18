@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Lista de Ventas{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <h3 class="mb-4 text-primary"><i class="bi bi-receipt"></i> Gestión de Ventas</h3>
+
+  <!-- Mensajes del sistema -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Barra de búsqueda y botón de agregar -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <form method="GET" class="d-flex">
+        <input type="text" name="q" value="{{ consulta }}" class="form-control me-2" 
+               placeholder="Buscar por código, cliente o estado...">
+        <button class="btn btn-outline-primary" type="submit">
+          <i class="bi bi-search"></i> Buscar
+        </button>
+      </form>
+    </div>
+    <div class="col-md-4 text-end">
+      <a href="{% url 'crear_venta' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nueva Venta
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabla de ventas -->
+  <div class="table-responsive">
+    <table class="table table-striped table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Código</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Reserva</th>
+          <th>Método Pago</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for venta in ventas %}
+        <tr>
+          <td><strong>{{ venta.codigo_venta }}</strong></td>
+          <td>{{ venta.fechaventa|date:"d/m/Y" }}</td>
+          <td>
+            {% if venta.idreservas.idclientes.idpersonas %}
+              {{ venta.idreservas.idclientes.idpersonas.nombres }} {{ venta.idreservas.idclientes.idpersonas.apellido1 }}
+            {% elif venta.idreservas.idclientes.idempresas %}
+              {{ venta.idreservas.idclientes.idempresas.nomenpresa }}
+            {% endif %}
+          </td>
+          <td>Reserva #{{ venta.idreservas.idreservas }}</td>
+          <td>{{ venta.idmetodos_pagos.tipometodo }}</td>
+          <td><strong>S/. {{ venta.pagofinal|floatformat:2 }}</strong></td>
+          <td>
+            <span class="badge 
+              {% if venta.idestados_pagos.nompagoesta == 'Pagado' %}bg-success
+              {% elif venta.idestados_pagos.nompagoesta == 'Pendiente' %}bg-warning
+              {% else %}bg-danger{% endif %}">
+              {{ venta.idestados_pagos.nompagoesta }}
+            </span>
+          </td>
+          <td class="text-center">
+            <a href="{% url 'boleta_venta' venta.idventas %}" class="btn btn-sm btn-info" title="IMPIRIMIR">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="{% url 'editar_venta' venta.idventas %}" class="btn btn-sm btn-warning" title="Editar">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted">
+            <i class="bi bi-inbox"></i> No se encontraron ventas
+            {% if consulta %}con el término "{{ consulta }}"{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <small class="text-muted">
+        <i class="bi bi-info-circle"></i> 
+        Total de ventas mostradas: {{ ventas|length }}
+        {% if consulta %}| Filtrando por: "{{ consulta }}"{% endif %}
+      </small>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+
+
+

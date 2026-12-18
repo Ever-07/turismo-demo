@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {% block titulo %}
+        Sistema Turismo
+      {% endblock %}
+    </title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+    
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="{% static 'css/stylos.css' %}">
+
+    {% block extra_css %}
+    {% endblock %}
+  </head>
+  </head>
+  <body>
+    <!-- Header superior -->
+    <header class="top-header">
+      <div class="logo-header">
+        <button class="mobile-menu-btn d-md-none" onclick="toggleSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="logo-icon">
+          <i class="bi bi-globe-americas"></i>
+        </div>
+        <div class="logo-text">WIRACOCHA PERU TRAVEL & EXPEDITIONS S.R.L</div>
+      </div>
+      
+      <div class="user-info">
+        <!-- Botón de modo oscuro -->
+        <button class="dark-mode-toggle" id="darkModeToggle" title="Cambiar modo">
+          <i class="bi bi-moon-fill dark-icon"></i>
+          <i class="bi bi-sun-fill light-icon"></i>
+        </button>
+        
+        {% if request.session.usuario_autenticado %}
+          <div class="user-details d-none d-md-block">
+            <h6>{{ request.session.nombres_completos|default:"Usuario" }}</h6>
+            <p>{{ request.session.nombre_usuario|default:"username" }}</p>
+          </div>
+          <div class="user-avatar" title="{{ request.session.nombres_completos }}">
+            {{ request.session.nombres_completos|default:"U"|slice:":1"|upper }}
+          </div>
+          <span class="user-role-badge role-{{ request.session.nombre_rol|default:'cliente'|lower }}">
+            {{ request.session.nombre_rol|default:"Usuario" }}
+          </span>
+          <a href="{% url 'logout' %}" class="logout-btn" title="Cerrar Sesión">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-md-inline">Salir</span>
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="logout-btn">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Iniciar Sesión</span>
+          </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Sidebar izquierda -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-menu">
+        
+        <!-- Menú principal con diseño simple -->
+        <nav class="simple-nav">
+          
+          <!-- Dashboard -->
+          <div class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}">
+              <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </a>
+          </div>
+          <!-- Clientes -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-person-lines-fill"></i>
+              <span>Clientes</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_cliente' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Cliente</span>
+              </a>
+              <a class="submenu-link" href="{% url 'clientes' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Clientes</span>
+              </a>
+            </div>
+          </div>
+          
+          <!-- Reservas -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-calendar-check"></i>
+              <span>Reservas</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_reserva' %}">
+                <i class="bi bi-calendar-plus"></i>
+                <span>Nueva Reserva</span>
+              </a>
+              <a class="submenu-link" href="{% url 'reserva' %}">
+                <i class="bi bi-calendar-event"></i>
+                <span>Consultar Reservas</span>
+              </a>
+            </div>
+          </div>
+
+
+
+          <!-- Ventas -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-currency-dollar"></i>
+              <span>Ventas</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_venta' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nueva Venta</span>
+              </a>
+              <a class="submenu-link" href="{% url 'ventas' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Listar Ventas</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Paquetes -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-box-seam"></i>
+              <span>Paquetes</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_paquete' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Crear Paquete</span>
+              </a>
+              <a class="submenu-link" href="{% url 'paquetes' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Paquetes</span>
+              </a>
+            </div>
+          </div>
+
+          
+
+          <!-- Transportes -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-bus-front"></i>
+              <span>Transportes</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_transportes' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Transporte</span>
+              </a>
+              <a class="submenu-link" href="{% url 'transportes' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Transportes</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Proveedores -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-building"></i>
+              <span>Proveedores</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_proveedores' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Proveedor</span>
+              </a>
+              <a class="submenu-link" href="{% url 'proveedores' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Proveedores</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Empresas -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-building-fill"></i>
+              <span>Empresas</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_empresa' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nueva Empresa</span>
+              </a>
+              <a class="submenu-link" href="{% url 'empresas' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Empresas</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Servicios -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-gear-fill"></i>
+              <span>Servicios</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_servicio' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Servicio</span>
+              </a>
+              <a class="submenu-link" href="{% url 'servicios' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Servicios</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colaboradores -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-person-badge"></i>
+              <span>Colaboradores</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'crear_trabajador' %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Colaborador</span>
+              </a>
+              <a class="submenu-link" href="{% url 'trabajadores' %}">
+                <i class="bi bi-list-ul"></i>
+                <span>Ver Colaboradores</span>
+              </a>
+            </div>
+          </div>
+
+
+          <!-- Clientes -->
+          <div class="nav-item">
+            <a class="nav-link" href="{% url 'reportes' %}">
+              <i class="bi bi-person-lines-fill"></i>
+              <span>Reportes</span>
+            </a>
+          </div>
+
+
+          <!-- Mi Cuenta -->
+          <div class="nav-item has-submenu">
+            <a class="nav-link" href="#" onclick="toggleSimpleSubmenu(this, event)">
+              <i class="bi bi-person-gear"></i>
+              <span>Mi Cuenta</span>
+              <i class="bi bi-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="simple-submenu">
+              <a class="submenu-link" href="{% url 'mi_perfil' %}">
+                <i class="bi bi-person-circle"></i>
+                <span>Mi Perfil</span>
+              </a>
+              <a class="submenu-link" href="{% url 'usuarios' %}">
+                <i class="bi bi-people"></i>
+                <span>Gestionar Usuarios</span>
+              </a>
+            </div>
+          </div>
+
+        </nav>
+
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <div class="content-container fade-in">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show modern-card mb-4" role="alert">
+              {% if message.tags == 'success' %}
+                <i class="bi bi-check-circle-fill me-2"></i>
+              {% elif message.tags == 'error' %}
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {% elif message.tags == 'warning' %}
+                <i class="bi bi-exclamation-circle-fill me-2"></i>
+              {% else %}
+                <i class="bi bi-info-circle-fill me-2"></i>
+              {% endif %}
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block contenido %}
+        {% endblock %}
+      </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+    
+    <!-- Scripts personalizados -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}
+    {% endblock %}
+
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<div class="row">
+  {% for campo in formulario.visible_fields %}
+    <div class="mb-3 col-md-6">
+      <label for="{{ campo.id_for_label }}" class="form-label fw-bold">{{ campo.label }}</label>
+
+      {% with campo.name as nombre %}
+        {% if nombre == "codigo_venta" %}
+          <!-- Campo de código de venta auto-generado -->
+          <div class="input-group">
+            <input
+              type="text"
+              name="{{ campo.name }}"
+              id="{{ campo.id_for_label }}"
+              class="form-control bg-light shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+              value="{{ campo.value|default_if_none:'' }}"
+              readonly
+              title="Código generado automáticamente"
+            />
+            <span class="input-group-text bg-success text-white">
+              <i class="bi bi-check-circle"></i>
+            </span>
+          </div>
+          <small class="form-text text-success">
+            <i class="bi bi-info-circle"></i> Este código se genera automáticamente
+          </small>
+
+        {% elif nombre == "fechaventa" %}
+          <!-- Campo de fecha con valor por defecto -->
+          <input
+            type="date"
+            name="{{ campo.name }}"
+            id="{{ campo.id_for_label }}"
+            class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+            value="{{ campo.value|default_if_none:'' }}"
+            required
+          />
+
+        {% elif nombre == "condiciones" %}
+          <textarea
+            name="{{ campo.name }}"
+            class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+            id="{{ campo.id_for_label }}"
+            rows="3"
+            placeholder="{{ campo.label }}"
+          >{{ campo.value|default_if_none:'' }}</textarea>
+
+        {% elif campo.field.widget.input_type == "select" %}
+          <select
+            name="{{ campo.name }}"
+            class="form-select shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+            id="{{ campo.id_for_label }}"
+          >
+            {% for option in campo.field.choices %}
+              <option value="{{ option.0 }}" {% if option.0 == campo.value %}selected{% endif %}>
+                {{ option.1 }}
+              </option>
+            {% endfor %}
+          </select>
+
+        {% else %}
+          <input
+            type="{{ campo.field.widget.input_type }}"
+            name="{{ campo.name }}"
+            id="{{ campo.id_for_label }}"
+            class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+            placeholder="{{ campo.label }}"
+            value="{{ campo.value|default_if_none:'' }}"
+          />
+        {% endif %}
+      {% endwith %}
+
+      {% for error in campo.errors %}
+        <div class="invalid-feedback">
+          {{ error }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

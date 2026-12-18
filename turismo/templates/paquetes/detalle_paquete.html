@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Detalles del Paquete - {{ paquete.nompaquete }}{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <!-- Encabezado del Paquete -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="d-flex align-items-center">
+        <a href="{% url 'paquetes' %}" class="btn btn-outline-secondary me-3">
+          <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <div>
+          <h2 class="mb-1">🧳 {{ paquete.nompaquete }}</h2>
+          <div class="d-flex align-items-center">
+            {% if paquete.idtempradas_paquetes.idestados_paquetes.tipoesta|lower == 'activo' %}
+              <span class="badge bg-success me-2">{{ paquete.idtempradas_paquetes.idestados_paquetes.tipoesta }}</span>
+            {% else %}
+              <span class="badge bg-secondary me-2">{{ paquete.idtempradas_paquetes.idestados_paquetes.tipoesta }}</span>
+            {% endif %}
+            <span class="text-muted">{{ paquete.idtipos_paquetes.nomtipo }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 text-end">
+      <h3 class="text-primary mb-0">S/ {{ paquete.preciopaquete }}</h3>
+      <small class="text-muted">Precio por persona</small>
+    </div>
+  </div>
+
+  <!-- Información General -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <!-- Imagen del Paquete -->
+      {% if paquete.imagen %}
+        <div class="card mb-4">
+          <img src="{{ paquete.imagen.url }}" class="card-img-top" alt="{{ paquete.nompaquete }}" style="height: 300px; object-fit: cover;">
+        </div>
+      {% endif %}
+
+      <!-- Descripción -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-file-text"></i> Descripción</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">{{ paquete.descpaquete|linebreaks }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <!-- Información Rápida -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información del Paquete</h6>
+        </div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-5"><strong>Duración:</strong></div>
+            <div class="col-7">{{ paquete.idduraciones_paquetes.nrodias }} días / {{ paquete.idduraciones_paquetes.nronoches }} noches</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Dificultad:</strong></div>
+            <div class="col-7">
+              <span class="badge bg-warning">{{ paquete.idniveles_dificultades.nomdicultad }}</span>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Temporada:</strong></div>
+            <div class="col-7">{{ paquete.idtempradas_paquetes.idtemporadas.meses }}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Tipo:</strong></div>
+            <div class="col-7">{{ paquete.idtipos_paquetes.nomtipo }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-graph-up"></i> Estadísticas</h6>
+        </div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-7">Total Reservas:</div>
+            <div class="col-5"><span class="badge bg-info">{{ estadisticas.total_reservas }}</span></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-7">Reservas Activas:</div>
+            <div class="col-5"><span class="badge bg-success">{{ estadisticas.reservas_activas }}</span></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-7">Días de Viaje:</div>
+            <div class="col-5"><span class="badge bg-primary">{{ estadisticas.total_dias }}</span></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-7">Capacidad Total:</div>
+            <div class="col-5"><span class="badge bg-secondary">{{ estadisticas.capacidad_transporte }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Itinerarios -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Itinerario Detallado ({{ estadisticas.total_dias }} días)</h5>
+    </div>
+    <div class="card-body">
+      {% if itinerarios %}
+        <div class="timeline">
+          {% for itinerario in itinerarios %}
+            <div class="timeline-item mb-4">
+              <div class="row">
+                <div class="col-md-2">
+                  <div class="timeline-marker">
+                    <div class="timeline-day">
+                      <strong>Día {{ itinerario.numdia }}</strong>
+                    </div>
+                    <div class="timeline-time">
+                      <small class="text-muted">{{ itinerario.horaini }} - {{ itinerario.horafin }}</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-10">
+                  <div class="timeline-content">
+                    <h6 class="text-primary mb-2">📍 {{ itinerario.destino }}</h6>
+                    <p class="mb-2"><strong>Actividades:</strong> {{ itinerario.actividades }}</p>
+                    <p class="mb-0"><strong>Punto de Encuentro:</strong> {{ itinerario.ptencuentro }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% if not forloop.last %}<hr class="timeline-divider">{% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-calendar-x fs-1"></i>
+          <p class="mt-2">No hay itinerarios registrados para este paquete.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Transportes -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-bus-front"></i> Transportes Asignados</h5>
+    </div>
+    <div class="card-body">
+      {% if transportes_paquete %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Placa</th>
+                <th>Vehículo</th>
+                <th>Capacidad</th>
+                <th>Proveedor</th>
+                <th>Costo</th>
+                <th>¿Incluido?</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for transporte_paquete in transportes_paquete %}
+                <tr>
+                  <td><strong>{{ transporte_paquete.idtransportes.placa }}</strong></td>
+                  <td>{{ transporte_paquete.idtransportes.marca }} {{ transporte_paquete.idtransportes.modelo }}</td>
+                  <td>
+                    <span class="badge bg-secondary">{{ transporte_paquete.idtransportes.capacidad }} personas</span>
+                  </td>
+                  <td>{{ transporte_paquete.idtransportes.idproveedores.idempresas.nomenpresa }}</td>
+                  <td>S/ {{ transporte_paquete.idtransportes.costotrans }}</td>
+                  <td>
+                    {% if transporte_paquete.incluyetrans %}
+                      <span class="badge bg-success">Incluido</span>
+                    {% else %}
+                      <span class="badge bg-warning">No incluido</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if transporte_paquete.idtransportes.idestados_trasportes.nomesta|lower == 'disponible' %}
+                      <span class="badge bg-success">{{ transporte_paquete.idtransportes.idestados_trasportes.nomesta }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ transporte_paquete.idtransportes.idestados_trasportes.nomesta }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-bus-front fs-1"></i>
+          <p class="mt-2">No hay transportes asignados a este paquete.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-gear"></i> Servicios del Paquete</h5>
+    </div>
+    <div class="card-body">
+      {% if servicios_paquete %}
+        <div class="row">
+          <div class="col-md-6">
+            <h6 class="text-success"><i class="bi bi-check-circle"></i> Servicios Incluidos ({{ estadisticas.servicios_incluidos }})</h6>
+            <ul class="list-group list-group-flush">
+              {% for servicio in servicios_paquete %}
+                {% if servicio.incluido %}
+                  <li class="list-group-item d-flex justify-content-between">
+                    <div>
+                      <strong>{{ servicio.idservicios.nomproduc }}</strong>
+                      <br><small class="text-muted">{{ servicio.idservicios.idcat_servicios.catservi }}</small>
+                    </div>
+                    <span class="badge bg-success align-self-center">Incluido</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-warning"><i class="bi bi-plus-circle"></i> Servicios Opcionales ({{ estadisticas.servicios_opcionales }})</h6>
+            <ul class="list-group list-group-flush">
+              {% for servicio in servicios_paquete %}
+                {% if not servicio.incluido %}
+                  <li class="list-group-item d-flex justify-content-between">
+                    <div>
+                      <strong>{{ servicio.idservicios.nomproduc }}</strong>
+                      <br><small class="text-muted">{{ servicio.idservicios.idcat_servicios.catservi }}</small>
+                    </div>
+                    <span class="badge bg-warning align-self-center">S/ {{ servicio.idservicios.precioreferencial }}</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-gear fs-1"></i>
+          <p class="mt-2">No hay servicios registrados para este paquete.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Condiciones -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Condiciones de la Temporada</h5>
+    </div>
+    <div class="card-body">
+      <p>{{ paquete.idtempradas_paquetes.condicionestemp|linebreaks }}</p>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="row">
+    <div class="col-12 text-center">
+      <a href="{% url 'editar_paquete' paquete.idpaquetes %}" class="btn btn-warning me-2">
+        <i class="bi bi-pencil"></i> Editar Paquete
+      </a>
+      <a href="{% url 'crear_reserva' %}?paquete={{ paquete.idpaquetes }}" class="btn btn-success me-2">
+        <i class="bi bi-calendar-plus"></i> Crear Reserva
+      </a>
+      <a href="{% url 'paquetes' %}" class="btn btn-secondary">
+        <i class="bi bi-list"></i> Ver Todos los Paquetes
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+.timeline-item {
+  position: relative;
+}
+
+.timeline-marker {
+  text-align: center;
+}
+
+.timeline-day {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 0.9em;
+  margin-bottom: 5px;
+}
+
+.timeline-content {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid #667eea;
+}
+
+.timeline-divider {
+  border: none;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #dee2e6, transparent);
+  margin: 20px 0;
+}
+
+.card {
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.card-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #dee2e6;
+}
+
+.badge {
+  font-size: 0.8em;
+}
+</style>
+{% endblock %}

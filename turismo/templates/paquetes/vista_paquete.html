@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Paquetes turísticos{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <h3 class="mb-4"><i class="bi bi-box-seam"></i> Paquetes Registrados</h3>
+
+  <!-- Formulario de búsqueda -->
+  <form method="GET" class="row g-3 mb-4">
+    <div class="col-md-6">
+      <input type="text" class="form-control" name="q" placeholder="Buscar por nombre, tipo o dificultad..." value="{{ consulta }}">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+    <div class="col-md-2">
+      <a href="{% url 'paquetes' %}" class="btn btn-outline-secondary w-100">
+        <i class="bi bi-x-circle"></i> Limpiar
+      </a>
+    </div>
+    <div class="col-md-2">
+      <a href="{% url 'crear_paquete' %}" class="btn btn-success w-100">
+        <i class="bi bi-plus-circle"></i> Registrar paquete
+      </a>
+    </div>
+  </form>
+
+  <!-- Tabla de paquetes -->
+  {% if paquetes %}
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-primary">
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Flayer</th>
+          <th>Descripción</th>
+          <th>Dificultad</th>
+          <th>Tipo</th>
+          <th>Días</th>
+          <th>Temporada</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for paquete in paquetes %}
+        <tr>
+          <td>{{ paquete.idpaquetes }}</td>
+          <td>{{ paquete.nompaquete }}</td>
+          <td>
+            {% if paquete.imagen %}
+              <img src="{{ paquete.imagen.url }}" alt="Flayer" class="img-thumbnail" style="width: 180px; height: auto;">
+            {% else %}
+              <span class="text-muted">Sin imagen</span>
+            {% endif %}
+          </td>
+          <td>{{ paquete.descpaquete }}</td>
+          <td>{{ paquete.idniveles_dificultades.nomdicultad }}</td>
+          <td>{{ paquete.idtipos_paquetes.nomtipo }}</td>
+          <td>{{ paquete.idduraciones_paquetes.nrodias }}</td>
+          <td>{{ paquete.idtempradas_paquetes.idtemporadas.meses }}</td>
+          <td>
+            {% if paquete.idtempradas_paquetes.idestados_paquetes.tipoesta == "Activo" %}
+              <span class="badge bg-success">Activo</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ paquete.idtempradas_paquetes.idestados_paquetes.tipoesta }}</span>
+            {% endif %}
+          </td>
+
+          <td class="text-center">
+            <a href="{% url 'detalle_paquete' paquete.idpaquetes %}" class="btn btn-info btn-sm me-1" title="Ver detalles">
+              <i class="bi bi-eye"></i> Detalles
+            </a>
+            <a href="{% url 'editar_paquete' paquete.idpaquetes %}" class="btn btn-warning btn-sm" title="Editar">
+              <i class="bi bi-pencil-square"></i> Editar
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="alert alert-info">No se encontraron paquetes.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Venta{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-header bg-primary text-white fw-bold">
+    ✏️ Editar Venta
+  </div>
+  <div class="card-body">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <fieldset class="border p-3 mb-4 rounded">
+        <legend class="float-none w-auto px-2 text-primary">🧾 Datos de la Venta</legend>
+        {% include 'ventas/forms_venta.html' with formulario=forms_venta %}
+      </fieldset>
+
+      <div class="d-flex justify-content-between">
+        <a href="{% url 'ventas' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left-circle"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i> Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

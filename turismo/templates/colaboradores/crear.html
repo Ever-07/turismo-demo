@@ -1,0 +1,779 @@
+{% extends "base.html" %}
+{% block titulo %}Crear colaborador{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-xl-11">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0"><i class="bi bi-person-plus-fill"></i> Crear Nuevo Colaborador</h4>
+        </div>
+        <div class="card-body">
+
+          <!-- ✅ Mensajes de error o éxito -->
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'error' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <!-- Mensaje informativo si se encontró persona existente -->
+          {% if persona_existente %}
+            <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+              <i class="bi bi-info-circle-fill"></i> 
+              <strong>Persona encontrada:</strong> {{ persona_existente.nombres }} {{ persona_existente.apellido1 }}
+              ({{ persona_existente.idtipos_docs.nombre_doc }}: {{ persona_existente.nrodoc }})
+              <br><small>Los datos personales se han completado automáticamente. Solo complete los datos del colaborador y contrato.</small>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+          {% endif %}
+
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row">
+              <!-- Datos personales -->
+              <div class="col-lg-6">
+                <div class="card mb-4 h-100">
+                  <div class="card-header bg-light">
+                    <h5 class="mb-0 text-primary">
+                      <i class="bi bi-person-fill"></i> Datos Personales
+                    </h5>
+                    <small class="text-muted">Complete la información personal del colaborador</small>
+                  </div>
+                  <div class="card-body">
+                    {% include 'colaboradores/form.html' with formulario=form_persona %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Datos del colaborador y contrato -->
+              <div class="col-lg-6">
+                <!-- Datos del colaborador -->
+                <div class="card mb-3">
+                  <div class="card-header bg-light">
+                    <h5 class="mb-0 text-primary">
+                      <i class="bi bi-briefcase-fill"></i> Datos Laborales
+                    </h5>
+                    <small class="text-muted">Información del puesto y estado laboral</small>
+                  </div>
+                  <div class="card-body">
+                    {% include 'colaboradores/form.html' with formulario=form_colaborador %}
+                  </div>
+                </div>
+
+                <!-- Datos del contrato -->
+                <div class="card mb-4">
+                  <div class="card-header bg-light">
+                    <h5 class="mb-0 text-primary">
+                      <i class="bi bi-file-text-fill"></i> Datos del Contrato
+                    </h5>
+                    <small class="text-muted">Condiciones y términos del contrato laboral</small>
+                  </div>
+                  <div class="card-body">
+                    {% include 'colaboradores/form.html' with formulario=form_contrato %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <small class="text-muted">
+                      <i class="bi bi-info-circle"></i> 
+                      Los campos marcados con <span class="text-danger">*</span> son obligatorios
+                    </small>
+                  </div>
+                  <div>
+                    <a href="{% url 'trabajadores' %}" class="btn btn-secondary me-2">
+                      <i class="bi bi-arrow-left-circle"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                      <i class="bi bi-check-circle-fill"></i> Guardar Colaborador
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Script para validaciones -->
+<style>
+  .form-control[readonly] {
+    background-color: #e9ecef;
+    color: #495057;
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+  }
+  
+  .form-select[readonly] {
+    background-color: #e9ecef;
+    color: #495057;
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+  }
+  
+  .card-header {
+    font-weight: 600;
+  }
+  
+  .alert-success {
+    border-left: 4px solid #28a745;
+  }
+  
+  .alert-error {
+    border-left: 4px solid #dc3545;
+  }
+  
+  .alert-info {
+    border-left: 4px solid #17a2b8;
+  }
+  
+  .alerta-persona-busqueda {
+    font-size: 0.875rem;
+    animation: fadeIn 0.3s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+  
+  .form-select:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+  
+  kbd {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    color: #495057;
+    font-size: 0.875em;
+    padding: 0.125rem 0.25rem;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    let personaEncontrada = false;
+    let timeoutBusqueda = null;
+    let ultimaConsultaExitosa = null; // Para recordar el último documento que encontró una persona
+    let documentoBuscado = null; // Para evitar búsquedas repetidas
+    
+    // Obtener todos los campos del formulario de persona (búsqueda más flexible)
+    const tipoDocField = form.querySelector('[name="idtipos_docs"]');
+    const nroDocField = form.querySelector('[name="nrodoc"]');
+    const nombresField = form.querySelector('[name="nombres"]');
+    const apellido1Field = form.querySelector('[name="apellido1"]');
+    const apellido2Field = form.querySelector('[name="apellido2"]');
+    const telefonoField = form.querySelector('[name="telefono"]');
+    const correoField = form.querySelector('[name="correo"]');
+    
+    // Debug: verificar que se encontraron todos los campos
+    console.log('Campos encontrados al cargar:', {
+        tipoDoc: tipoDocField ? 'Sí' : 'No',
+        nroDoc: nroDocField ? 'Sí' : 'No',
+        nombres: nombresField ? 'Sí' : 'No',
+        apellido1: apellido1Field ? 'Sí' : 'No',
+        apellido2: apellido2Field ? 'Sí' : 'No',
+        telefono: telefonoField ? 'Sí' : 'No',
+        correo: correoField ? 'Sí' : 'No'
+    });
+    
+    // Función alternativa para encontrar campos si los selectores principales fallan
+    function encontrarCampo(nombre) {
+        // Probar diferentes selectores
+        const selectores = [
+            `[name="${nombre}"]`,
+            `#id_${nombre}`,
+            `input[name="${nombre}"]`,
+            `select[name="${nombre}"]`
+        ];
+        
+        for (let selector of selectores) {
+            const campo = form.querySelector(selector);
+            if (campo) {
+                console.log(`Campo ${nombre} encontrado con selector: ${selector}`);
+                return campo;
+            }
+        }
+        
+        console.warn(`Campo ${nombre} no encontrado con ningún selector`);
+        return null;
+    }
+    
+    // Buscar campos de forma alternativa si no se encontraron
+    const nombresFieldAlt = nombresField || encontrarCampo('nombres');
+    const apellido1FieldAlt = apellido1Field || encontrarCampo('apellido1');
+    const apellido2FieldAlt = apellido2Field || encontrarCampo('apellido2');
+    const telefonoFieldAlt = telefonoField || encontrarCampo('telefono');
+    const correoFieldAlt = correoField || encontrarCampo('correo');
+    const alertaPersonaExistente = document.querySelector('.alert-info');
+    if (alertaPersonaExistente && alertaPersonaExistente.textContent.includes('Persona encontrada')) {
+        personaEncontrada = true;
+        marcarCamposComoAutocompletados();
+    }
+    
+    // Función para marcar campos como autocompletados
+    function marcarCamposComoAutocompletados() {
+        const campos = [tipoDocField, nroDocField, nombresFieldAlt, apellido1FieldAlt, apellido2FieldAlt, telefonoFieldAlt, correoFieldAlt];
+        campos.forEach(campo => {
+            if (campo && campo.value.trim() !== '') {
+                campo.setAttribute('readonly', true);
+                campo.style.backgroundColor = '#e9ecef';
+                campo.style.borderColor = '#28a745';
+                campo.style.boxShadow = '0 0 0 0.2rem rgba(40, 167, 69, 0.25)';
+            }
+        });
+    }
+    
+    // Función para liberar campos readonly (solo cuando hay una persona encontrada previamente)
+    function liberarCamposPersona() {
+        if (personaEncontrada) {
+            const campos = [nombresFieldAlt, apellido1FieldAlt, apellido2FieldAlt, telefonoFieldAlt, correoFieldAlt];
+            campos.forEach(campo => {
+                if (campo) {
+                    campo.removeAttribute('readonly');
+                    campo.style.backgroundColor = '';
+                    campo.style.borderColor = '';
+                    campo.style.boxShadow = '';
+                    campo.value = '';
+                }
+            });
+            personaEncontrada = false;
+        }
+        removerAlertasPersona();
+    }
+    
+    // Función para remover alertas de persona existente
+    function removerAlertasPersona() {
+        const alertas = document.querySelectorAll('.alerta-persona-busqueda');
+        alertas.forEach(alerta => alerta.remove());
+    }
+    
+    // Función para validar formato de documento
+    function validarFormatoDocumento() {
+        if (!tipoDocField || !nroDocField) return;
+        
+        const tipoDocText = tipoDocField.options[tipoDocField.selectedIndex]?.text.toLowerCase() || '';
+        let valor = nroDocField.value;
+        
+        // Aplicar validaciones según el tipo de documento
+        if (tipoDocText.includes('dni')) {
+            valor = valor.replace(/\D/g, '').substring(0, 8);
+        } else if (tipoDocText.includes('ruc')) {
+            valor = valor.replace(/\D/g, '').substring(0, 11);
+        } else if (tipoDocText.includes('pasaporte')) {
+            valor = valor.replace(/[^a-zA-Z0-9]/g, '').substring(0, 12).toUpperCase();
+        } else if (tipoDocText.includes('carnet') || tipoDocText.includes('extranjería')) {
+            valor = valor.replace(/[^a-zA-Z0-9]/g, '').substring(0, 12).toUpperCase();
+        } else {
+            valor = valor.replace(/[^a-zA-Z0-9]/g, '').substring(0, 15).toUpperCase();
+        }
+        
+        nroDocField.value = valor;
+    }
+    
+    // Función para obtener CSRF token
+    function getCsrfToken() {
+        return form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    }
+    
+    // Función para buscar persona usando AJAX
+    function buscarPersonaAjax() {
+        if (!tipoDocField || !nroDocField) return;
+        
+        const tipoDoc = tipoDocField.value;
+        const nroDoc = nroDocField.value.trim();
+        
+        if (!tipoDoc || !nroDoc) {
+            return;
+        }
+        
+        // Evitar búsquedas repetidas del mismo documento
+        const consultaActual = `${tipoDoc}-${nroDoc}`;
+        if (documentoBuscado === consultaActual) {
+            return;
+        }
+        documentoBuscado = consultaActual;
+        
+        // Validar longitud mínima según tipo de documento
+        const tipoDocText = tipoDocField.options[tipoDocField.selectedIndex]?.text.toLowerCase() || '';
+        let longitudMinima = 3;
+        if (tipoDocText.includes('dni') && nroDoc.length < 8) return;
+        if (tipoDocText.includes('ruc') && nroDoc.length < 11) return;
+        if (tipoDocText.includes('pasaporte') && nroDoc.length < 6) return;
+        
+        // Mostrar indicador de búsqueda
+        mostrarAlertaBusqueda('Buscando persona...', 'info');
+        
+        // Hacer petición AJAX
+        fetch('/colaboradores/buscar-persona/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCsrfToken(),
+            },
+            body: `idtipos_docs=${tipoDoc}&nrodoc=${encodeURIComponent(nroDoc)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            removerAlertasPersona();
+            
+            if (data.encontrada) {
+                // Persona encontrada y no es colaborador
+                personaEncontrada = true;
+                ultimaConsultaExitosa = consultaActual;
+                
+                // Completar campos automáticamente (usando campos alternativos)
+                const campos = [
+                    { campo: nombresFieldAlt, valor: data.datos.nombres, nombre: 'nombres' },
+                    { campo: apellido1FieldAlt, valor: data.datos.apellido1, nombre: 'apellido1' },
+                    { campo: apellido2FieldAlt, valor: data.datos.apellido2, nombre: 'apellido2' },
+                    { campo: telefonoFieldAlt, valor: data.datos.telefono, nombre: 'telefono' },
+                    { campo: correoFieldAlt, valor: data.datos.correo, nombre: 'correo' }
+                ];
+                
+                campos.forEach(({ campo, valor, nombre }) => {
+                    if (campo) {
+                        campo.value = valor || '';
+                        console.log(`${nombre} completado:`, valor);
+                    } else {
+                        console.warn(`Campo ${nombre} no encontrado para autocompletar`);
+                    }
+                });
+                
+                // También actualizar el tipo de documento si es necesario
+                if (tipoDocField && data.datos.idtipos_docs) {
+                    tipoDocField.value = data.datos.idtipos_docs;
+                    console.log('Tipo doc completado:', data.datos.idtipos_docs);
+                }
+                
+                // Marcar campos como readonly
+                marcarCamposComoAutocompletados();
+                
+                // Mostrar mensaje de éxito
+                mostrarAlertaBusqueda(data.mensaje, 'success');
+                
+                console.log('Datos recibidos:', data.datos);
+                
+            } else if (data.error) {
+                // Error específico (ej: ya es colaborador)
+                mostrarAlertaBusqueda(data.error, 'danger');
+                // Solo limpiar si había una persona encontrada previamente
+                liberarCamposPersona();
+            } else {
+                // Persona no encontrada - NO limpiar campos, solo mostrar mensaje
+                mostrarAlertaBusqueda(data.mensaje || 'Persona no encontrada. Puede registrar una nueva.', 'warning');
+                // Solo liberar campos readonly si había una persona encontrada antes
+                if (personaEncontrada) {
+                    const campos = [nombresFieldAlt, apellido1FieldAlt, apellido2FieldAlt, telefonoFieldAlt, correoFieldAlt];
+                    campos.forEach(campo => {
+                        if (campo) {
+                            campo.removeAttribute('readonly');
+                            campo.style.backgroundColor = '';
+                            campo.style.borderColor = '';
+                            campo.style.boxShadow = '';
+                            // NO limpiar el valor aquí
+                        }
+                    });
+                    personaEncontrada = false;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error en la búsqueda:', error);
+            removerAlertasPersona();
+            mostrarAlertaBusqueda('Error al buscar la persona. Intente nuevamente.', 'danger');
+        });
+    }
+    
+    // Función para mostrar alertas de búsqueda
+    function mostrarAlertaBusqueda(mensaje, tipo) {
+        removerAlertasPersona();
+        
+        const alerta = document.createElement('div');
+        alerta.className = `alert alert-${tipo} alert-dismissible fade show alerta-persona-busqueda mt-2`;
+        alerta.innerHTML = `
+            <i class="bi bi-${tipo === 'success' ? 'check-circle' : tipo === 'info' ? 'search' : tipo === 'warning' ? 'exclamation-triangle' : 'x-circle'}"></i>
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Insertar después del campo de número de documento
+        nroDocField.parentNode.appendChild(alerta);
+    }
+    
+    // Event listeners
+    if (tipoDocField) {
+        tipoDocField.addEventListener('change', function() {
+            // Limpiar el número de documento cuando cambie el tipo
+            if (nroDocField) {
+                nroDocField.value = '';
+                nroDocField.focus();
+            }
+            
+            // Limpiar campos si había una persona encontrada
+            if (personaEncontrada) {
+                liberarCamposPersona();
+            }
+            
+            // Resetear variables de control
+            documentoBuscado = null;
+            ultimaConsultaExitosa = null;
+            
+            removerAlertasPersona();
+        });
+    }
+    
+    if (nroDocField) {
+        // Validar formato mientras escriben
+        nroDocField.addEventListener('input', function() {
+            validarFormatoDocumento();
+            
+            // Cancelar búsqueda anterior
+            if (timeoutBusqueda) {
+                clearTimeout(timeoutBusqueda);
+            }
+            
+            // Resetear el documento buscado para permitir nueva búsqueda
+            documentoBuscado = null;
+            
+            // Solo limpiar campos si había una persona encontrada Y se está borrando mucho contenido
+            const valorActual = this.value.trim();
+            if (personaEncontrada && valorActual.length < 3) {
+                liberarCamposPersona();
+            }
+            
+            // Programar nueva búsqueda después de 1.5 segundos (un poco más de tiempo)
+            timeoutBusqueda = setTimeout(() => {
+                buscarPersonaAjax();
+            }, 1500);
+        });
+        
+        // También buscar al salir del campo
+        nroDocField.addEventListener('blur', function() {
+            if (timeoutBusqueda) {
+                clearTimeout(timeoutBusqueda);
+            }
+            buscarPersonaAjax();
+        });
+    }
+    
+    // Confirmar antes de enviar el formulario final
+    form.addEventListener('submit', function(e) {
+        const colaboradorFields = form.querySelectorAll('[name*="direccion"], [name*="idroles"], [name*="fechain"], [name*="sueldo"]');
+        const hasColaboradorData = Array.from(colaboradorFields).some(field => field.value.trim() !== '');
+        
+        if (!hasColaboradorData) {
+            e.preventDefault();
+            alert('⚠️ Debe completar los datos del colaborador antes de guardar.');
+            return false;
+        }
+        
+        const confirmar = confirm('¿Está seguro de que desea registrar este colaborador?');
+        if (!confirmar) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Auto-focus en el primer campo vacío
+    if (tipoDocField && !tipoDocField.value) {
+        tipoDocField.focus();
+    } else if (nroDocField && !nroDocField.value) {
+        nroDocField.focus();
+    }
+    
+    // Función de prueba para verificar que todo funciona
+    window.testAutocompletado = function() {
+        console.log('=== PRUEBA DE AUTOCOMPLETADO ===');
+        
+        // Simular datos de prueba
+        const datosTest = {
+            nombres: 'Juan Carlos',
+            apellido1: 'Pérez',
+            apellido2: 'García',
+            telefono: '987654321',
+            correo: 'juan@test.com'
+        };
+        
+        console.log('Aplicando datos de prueba...');
+        
+        if (nombresFieldAlt) {
+            nombresFieldAlt.value = datosTest.nombres;
+            console.log('✅ Nombres completado');
+        } else {
+            console.log('❌ Campo nombres no encontrado');
+        }
+        
+        if (apellido1FieldAlt) {
+            apellido1FieldAlt.value = datosTest.apellido1;
+            console.log('✅ Apellido1 completado');
+        } else {
+            console.log('❌ Campo apellido1 no encontrado');
+        }
+        
+        if (apellido2FieldAlt) {
+            apellido2FieldAlt.value = datosTest.apellido2;
+            console.log('✅ Apellido2 completado');
+        } else {
+            console.log('❌ Campo apellido2 no encontrado');
+        }
+        
+        if (telefonoFieldAlt) {
+            telefonoFieldAlt.value = datosTest.telefono;
+            console.log('✅ Teléfono completado');
+        } else {
+            console.log('❌ Campo teléfono no encontrado');
+        }
+        
+        if (correoFieldAlt) {
+            correoFieldAlt.value = datosTest.correo;
+            console.log('✅ Correo completado');
+        } else {
+            console.log('❌ Campo correo no encontrado');
+        }
+        
+        // Marcar como encontrado
+        personaEncontrada = true;
+        marcarCamposComoAutocompletados();
+        
+        console.log('=== FIN DE PRUEBA ===');
+        console.log('Para probar manualmente, escriba en la consola: testAutocompletado()');
+    };
+    
+    console.log('🎯 Sistema de autocompletado inicializado');
+    console.log('💡 Para probar: testAutocompletado()');
+});
+</script>
+
+<!-- CSS adicional para mejor apariencia -->
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    background-color: #f8f9fa;
+    padding: 1rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Mejor espaciado para formularios */
+.row.g-3 > * {
+    padding-bottom: 0.75rem;
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: #495057;
+}
+
+.form-control, .form-select {
+    font-size: 0.9rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Campos readonly con mejor estilo */
+.form-control[readonly] {
+    background-color: #e8f5e8;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.form-select[readonly], .form-select[disabled] {
+    background-color: #e8f5e8;
+    border-color: #28a745;
+    color: #155724;
+}
+
+/* Input groups con iconos */
+.input-group-text {
+    background-color: #f8f9fa;
+    border-color: #ced4da;
+    font-size: 0.875rem;
+}
+
+.input-group-text i {
+    font-size: 0.875rem;
+}
+
+/* Alertas mejoradas */
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.alert-dismissible .btn-close {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+}
+
+/* Texto de error más claro */
+.text-danger {
+    font-weight: 600;
+    color: #dc3545 !important;
+}
+
+/* Iconos con espaciado */
+.bi {
+    margin-right: 0.25rem;
+}
+
+/* Botones con mejor espaciado */
+.btn {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+}
+
+.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* Cards con altura uniforme */
+.h-100 {
+    height: 100% !important;
+}
+
+/* Mejores sombras */
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+
+/* Formulario con fondo sutil */
+.card-body {
+    background-color: #fdfdfd;
+}
+
+/* Espaciado entre secciones */
+.container-fluid .row {
+    margin-bottom: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .col-lg-6 {
+        margin-bottom: 1.5rem;
+    }
+    
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .d-flex.justify-content-between > div {
+        text-align: center;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .form-label {
+        font-size: 0.8rem;
+    }
+    
+    .form-control, .form-select {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .col-md-4, .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    .container-fluid {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}
+
+/* Animaciones suaves */
+.form-control, .form-select, .btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.card {
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+/* Indicadores visuales mejorados */
+.form-control:invalid {
+    border-color: #dc3545;
+}
+
+.form-control:valid {
+    border-color: #28a745;
+}
+
+/* Text areas con mejor altura */
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Selects con mejor apariencia */
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e");
+}
+
+/* Espaciado entre labels y inputs */
+.form-label + .form-control,
+.form-label + .form-select,
+.form-label + .input-group {
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Reporte de Ventas Totales{% endblock %}
+
+{% block contenido %}
+<div class="container mt-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h3 class="mb-4 text-primary">
+        <i class="bi bi-bar-chart-fill"></i> Reporte de Ventas Totales
+      </h3>
+
+      <form class="row align-items-end g-3 mb-4">
+        <div class="col-md-3">
+          <label for="tipo_fecha" class="form-label fw-bold">Filtrar por:</label>
+          <select id="tipo_fecha" name="tipo_fecha" class="form-select">
+            <option value="">-- Seleccionar --</option>
+            <option value="dia" {% if tipo_fecha == 'dia' %}selected{% endif %}>Día</option>
+            <option value="mes" {% if tipo_fecha == 'mes' %}selected{% endif %}>Mes</option>
+            <option value="anio" {% if tipo_fecha == 'anio' %}selected{% endif %}>Año</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label for="fecha_valor" class="form-label fw-bold">Valor:</label>
+          <input type="text" id="fecha_valor" name="fecha_valor" class="form-control"
+            placeholder="Ej: 2025-07-12 o 07 o 2025" value="{{ fecha_valor }}">
+        </div>
+
+        <div class="col-md-3">
+          <button type="button" onclick="aplicarFiltro()" class="btn btn-outline-primary w-100">
+            <i class="bi bi-search"></i> Aplicar Filtro
+          </button>
+        </div>
+
+        <div class="col-md-3">
+          <form method="get" action="{% url 'comprimir_reporte' %}" target="_blank" class="d-inline">
+            <input type="hidden" name="tipo_fecha" value="{{ tipo_fecha }}">
+            <input type="hidden" name="fecha_valor" value="{{ fecha_valor }}">
+            <button type="submit" class="btn btn-danger w-100">
+              <i class="bi bi-file-earmark-pdf-fill"></i> Imprimir PDF
+            </button>
+          </form>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle shadow-sm">
+          <thead class="table-primary">
+            <tr>
+              <th>CÓDIGO</th>
+              <th>CLIENTE</th>
+              <th>FECHA</th>
+              <th>TOTAL</th>
+              <th>DESCUENTO</th>
+              <th>PAGO RESTANTE</th>
+              <th>COMPRÓ</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for venta in ventas %}
+              <tr>
+                <td>{{ venta.codigo }}</td>
+                <td>{{ venta.cliente.nombre_completo }}</td>
+                <td>{{ venta.fechaventa|date:"d/m/Y" }}</td>
+                <td>S/. {{ venta.pagofinal|floatformat:2 }}</td>
+                <td>S/. {{ venta.descuento|floatformat:2 }}</td>
+                <td>S/. {{ venta.restantepago|floatformat:2 }}</td>
+                <td>{{ venta.detalle }}</td>
+                <td>
+                  <a href="{% url 'verdetalle_venta' venta.idventas %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" class="text-muted">No se encontraron resultados.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="fw-bold table-light">
+            <tr>
+              <td colspan="3">Totales:</td>
+              <td>S/. {{ total_general|floatformat:2 }}</td>
+              <td>S/. {{ total_descuento|floatformat:2 }}</td>
+              <td>S/. {{ total_restante|floatformat:2 }}</td>
+              <td colspan="2">Ventas registradas: {{ total_ventas }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function aplicarFiltro() {
+    const tipo = document.getElementById('tipo_fecha').value;
+    const valor = document.getElementById('fecha_valor').value;
+    const url = new URL(window.location.href);
+    url.searchParams.set('tipo_fecha', tipo);
+    url.searchParams.set('fecha_valor', valor);
+    window.location.href = url.toString();
+  }
+</script>
+{% endblock %}

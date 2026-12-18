@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Mi Perfil{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid py-4">
+  <!-- Encabezado -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-person-gear"></i> Editar Mi Perfil
+          </h2>
+          <p class="text-muted mb-0">Actualiza tu información personal</p>
+        </div>
+        <a href="{% url 'mi_perfil' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Volver al Perfil
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario de Edición -->
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-pencil-square"></i> Información Personal
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="editar_perfil">
+            
+            <div class="row g-4">
+              <!-- Datos Personales -->
+              <div class="col-12">
+                <h6 class="text-primary fw-bold mb-3">
+                  <i class="bi bi-person-circle"></i> Datos Personales
+                </h6>
+              </div>
+              
+              <div class="col-md-6">
+                <label for="nombres" class="form-label fw-semibold">
+                  Nombres <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" id="nombres" name="nombres" 
+                       value="{{ colaborador.idpersonas.nombres }}" required
+                       placeholder="Ingrese sus nombres">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="apellido1" class="form-label fw-semibold">
+                  Apellido Paterno <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" id="apellido1" name="apellido1" 
+                       value="{{ colaborador.idpersonas.apellido1 }}" required
+                       placeholder="Apellido paterno">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="apellido2" class="form-label fw-semibold">
+                  Apellido Materno
+                </label>
+                <input type="text" class="form-control" id="apellido2" name="apellido2" 
+                       value="{{ colaborador.idpersonas.apellido2|default:'' }}"
+                       placeholder="Apellido materno (opcional)">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="telefono" class="form-label fw-semibold">
+                  Teléfono <span class="text-danger">*</span>
+                </label>
+                <input type="tel" class="form-control" id="telefono" name="telefono" 
+                       value="{{ colaborador.idpersonas.telefono }}" required
+                       placeholder="Ej: 987654321">
+              </div>
+
+              <!-- Información de Contacto -->
+              <div class="col-12 mt-4">
+                <h6 class="text-primary fw-bold mb-3">
+                  <i class="bi bi-envelope"></i> Información de Contacto
+                </h6>
+              </div>
+              
+              <div class="col-12">
+                <label for="correo" class="form-label fw-semibold">
+                  Correo Electrónico <span class="text-danger">*</span>
+                </label>
+                <input type="email" class="form-control" id="correo" name="correo" 
+                       value="{{ colaborador.idpersonas.correo }}" required
+                       placeholder="ejemplo@correo.com">
+              </div>
+              
+              <div class="col-12">
+                <label for="direccion" class="form-label fw-semibold">
+                  Dirección <span class="text-danger">*</span>
+                </label>
+                <textarea class="form-control" id="direccion" name="direccion" rows="3" required
+                          placeholder="Ingrese su dirección completa">{{ colaborador.direccion }}</textarea>
+              </div>
+
+              <!-- Información Adicional -->
+              <div class="col-12 mt-4">
+                <div class="alert alert-info d-flex align-items-center" role="alert">
+                  <i class="bi bi-info-circle me-2"></i>
+                  <div>
+                    <strong>Nota:</strong> Los campos marcados con <span class="text-danger">*</span> son obligatorios. 
+                    Tu información será actualizada inmediatamente después de guardar los cambios.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex justify-content-end gap-2">
+                  <a href="{% url 'mi_perfil' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                  </a>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Guardar Cambios
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validación del teléfono - solo números
+    const telefonoInput = document.getElementById('telefono');
+    if (telefonoInput) {
+        telefonoInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    }
+
+    // Confirmación antes de enviar
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('¿Está seguro de que desea guardar los cambios?')) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

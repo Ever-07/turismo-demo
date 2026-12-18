@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Registrar Transporte{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <h3 class="mb-4">🚛 Registrar Transporte</h3>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="row">
+      <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2 text-primary">Datos del Transporte</legend>
+        {% include 'transportes/forms_trans.html' with formulario=form_trans %}
+      </fieldset>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-success">
+        <i class="bi bi-check-circle-fill"></i> Guardar Transporte
+      </button>
+      <a href="{% url 'transportes' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left-circle"></i> Cancelar
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

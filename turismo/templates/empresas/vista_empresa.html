@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Empresas registradas{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <h3 class="mb-4">🏢 Empresas Registradas</h3>
+
+  <!-- Formulario de búsqueda -->
+  <form method="GET" class="row g-3 mb-4">
+    <div class="col-md-6">
+      <input type="text" class="form-control" name="q" placeholder="Buscar por nombre de empresa, RUC o razón social..." value="{{ consulta }}">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+    <div class="col-md-2">
+      <a href="{% url 'empresas' %}" class="btn btn-outline-secondary w-100">
+        <i class="bi bi-x-circle"></i> Limpiar
+      </a>
+    </div>
+    <div class="col-md-2">
+      <a href="{% url 'crear_empresa' %}" class="btn btn-success w-100">
+        <i class="bi bi-building-plus"></i> Registrar empresa
+      </a>
+    </div>
+  </form>
+
+  <!-- Tabla de empresas -->
+  {% if empresas %}
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-primary">
+        <tr>
+          <th>ID</th>
+          <th>Nombre de Empresa</th>
+          <th>RUC</th>
+          <th>Razón Social</th>
+          <th>Teléfono</th>
+          <th>Dirección</th>
+          <th>Giro de Negocio</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for empresa in empresas %}
+        <tr>
+          <td>{{ empresa.idempresas }}</td>
+          <td>{{ empresa.nomenpresa }}</td>
+          <td>{{ empresa.ruc }}</td>
+          <td>{{ empresa.idrazonsocial.nomrazon }} ({{ empresa.idrazonsocial.abreviatura }})</td>
+          <td>{{ empresa.celempresa }}</td>
+          <td>{{ empresa.dirempresa }}</td>
+          <td>
+            <div class="text-truncate" style="max-width: 150px;" title="{{ empresa.giro }}">
+              {{ empresa.giro }}
+            </div>
+          </td>
+          <td class="text-center">
+            <a href="{% url 'editar_empresa' empresa.idempresas %}" class="btn btn-warning btn-sm">
+              <i class="bi bi-pencil-square"></i> Editar
+            </a>
+            <a href="" class="btn btn-danger btn-sm">
+              <i class="bi bi-trash"></i> Eliminar
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i> No se encontraron empresas registradas.
+      {% if consulta %}
+        <br><small>Tu búsqueda "{{ consulta }}" no arrojó resultados.</small>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

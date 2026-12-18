@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Mi Perfil - {{ colaborador.idpersonas.nombres }}{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid py-4">
+  <!-- Mensajes de éxito/error -->
+  {% if messages %}
+    <div class="row mb-4">
+      <div class="col-12">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{% if message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Header del perfil -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+          <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+              <!-- Foto de perfil -->
+              <div class="position-relative d-inline-block">
+                {% if usuario.foto %}
+                  <img src="{{ usuario.foto.url }}" class="rounded-circle border border-3 border-primary shadow" 
+                       style="width: 120px; height: 120px; object-fit: cover;" alt="Foto de perfil">
+                {% else %}
+                  <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" 
+                       class="rounded-circle border border-3 border-primary shadow" 
+                       style="width: 120px; height: 120px; object-fit: cover;" alt="Foto de perfil">
+                {% endif %}
+                <a href="{% url 'cambiar_foto_pagina' %}" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0" title="Cambiar foto">
+                  <i class="bi bi-camera"></i>
+                </a>
+              </div>
+              <div class="mt-3">
+                {% if colaborador.idestados_colaboradores.nomtipo|lower == 'activo' %}
+                  <span class="badge bg-success px-3 py-2">
+                    {{ colaborador.idroles.nomroles|upper }}
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary px-3 py-2">
+                    {{ colaborador.idroles.nomroles|upper }}
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="col-md-9">
+              <div class="row">
+                <div class="col-md-8">
+                  <h3 class="fw-bold text-primary mb-1">
+                    {{ colaborador.idpersonas.nombres }} {{ colaborador.idpersonas.apellido1 }} {{ colaborador.idpersonas.apellido2 }}
+                  </h3>
+                  <p class="text-muted mb-3">{{ colaborador.idroles.nomroles }} • {{ colaborador.idestados_colaboradores.nomtipo }}</p>
+                  
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <small class="text-muted d-block">Usuario</small>
+                      <strong>{{ usuario.nomusuario }}</strong>
+                    </div>
+                    <div class="col-md-6">
+                      <small class="text-muted d-block">Experiencia</small>
+                      <strong>{{ estadisticas.experiencia_años }} año{{ estadisticas.experiencia_años|pluralize }}</strong>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-4 text-end">
+                  <a href="{% url 'editar_perfil_pagina' %}" class="btn btn-outline-primary mb-2">
+                    <i class="bi bi-pencil-square"></i> Editar Perfil
+                  </a>
+                  <br>
+                  <a href="{% url 'cambiar_password_pagina' %}" class="btn btn-outline-danger">
+                    <i class="bi bi-shield-lock"></i> Cambiar Contraseña
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido principal con pestañas -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-3">
+        <!-- Pestañas de navegación -->
+        <div class="card-header bg-light border-bottom">
+          <ul class="nav nav-tabs card-header-tabs" id="perfilTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" 
+                      type="button" role="tab" aria-controls="info" aria-selected="true">
+                <i class="bi bi-person-lines-fill"></i> Información Personal
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="trabajo-tab" data-bs-toggle="tab" data-bs-target="#trabajo" 
+                      type="button" role="tab" aria-controls="trabajo" aria-selected="false">
+                <i class="bi bi-briefcase"></i> Información Laboral
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="estadisticas-tab" data-bs-toggle="tab" data-bs-target="#estadisticas" 
+                      type="button" role="tab" aria-controls="estadisticas" aria-selected="false">
+                <i class="bi bi-graph-up"></i> Estadísticas
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Contenido de las pestañas -->
+        <div class="card-body p-4">
+          <div class="tab-content" id="perfilTabsContent">
+            
+            <!-- Información Personal -->
+            <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                      <h6 class="text-primary fw-bold mb-3">
+                        <i class="bi bi-person-circle"></i> Datos Personales
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-12">
+                          <small class="text-muted">Nombres</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.nombres }}</div>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted">Apellido Paterno</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.apellido1 }}</div>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted">Apellido Materno</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.apellido2|default:"N/A" }}</div>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted">{{ colaborador.idpersonas.idtipos_docs.nombre_doc }}</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.nrodoc }}</div>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted">Teléfono</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.telefono }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-6">
+                  <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                      <h6 class="text-primary fw-bold mb-3">
+                        <i class="bi bi-geo-alt"></i> Información de Contacto
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-12">
+                          <small class="text-muted">Correo Electrónico</small>
+                          <div class="fw-semibold">{{ colaborador.idpersonas.correo }}</div>
+                        </div>
+                        <div class="col-12">
+                          <small class="text-muted">Dirección</small>
+                          <div class="fw-semibold">{{ colaborador.direccion }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Información Laboral -->
+            <div class="tab-pane fade" id="trabajo" role="tabpanel" aria-labelledby="trabajo-tab">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="card border-0 bg-light">
+                    <div class="card-body">
+                      <h6 class="text-primary fw-bold mb-3">
+                        <i class="bi bi-briefcase"></i> Información del Cargo
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-12">
+                          <small class="text-muted">Rol/Cargo</small>
+                          <div class="fw-semibold">{{ colaborador.idroles.nomroles }}</div>
+                        </div>
+                        <div class="col-12">
+                          <small class="text-muted">Estado</small>
+                          <span class="badge bg-{% if colaborador.idestados_colaboradores.nomtipo|lower == 'activo' %}success{% else %}secondary{% endif %}">
+                            {{ colaborador.idestados_colaboradores.nomtipo }}
+                          </span>
+                        </div>
+                        <div class="col-12">
+                          <small class="text-muted">Usuario del Sistema</small>
+                          <div class="fw-semibold">{{ usuario.nomusuario }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {% if contrato %}
+                <div class="col-md-6">
+                  <div class="card border-0 bg-light">
+                    <div class="card-body">
+                      <h6 class="text-primary fw-bold mb-3">
+                        <i class="bi bi-file-text"></i> Información del Contrato
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-6">
+                          <small class="text-muted">Fecha de Inicio</small>
+                          <div class="fw-semibold">{{ contrato.fechain|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted">Fecha de Fin</small>
+                          <div class="fw-semibold">{{ contrato.fechafin|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="col-12">
+                          <small class="text-muted">Sueldo</small>
+                          <div class="fw-semibold text-success">S/. {{ contrato.sueldo }}</div>
+                        </div>
+                        <div class="col-12">
+                          <small class="text-muted">Condiciones</small>
+                          <div class="fw-semibold small">{{ contrato.condiciones|truncatewords:20 }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="tab-pane fade" id="estadisticas" role="tabpanel" aria-labelledby="estadisticas-tab">
+              <div class="row g-4">
+                <div class="col-md-4">
+                  <div class="card border-0 bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body text-center">
+                      <i class="bi bi-receipt fs-1 mb-3"></i>
+                      <h3 class="fw-bold">{{ estadisticas.ventas_realizadas }}</h3>
+                      <p class="mb-0">Ventas Realizadas</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-4">
+                  <div class="card border-0 bg-gradient text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="card-body text-center">
+                      <i class="bi bi-calendar-check fs-1 mb-3"></i>
+                      <h3 class="fw-bold">{{ estadisticas.reservas_gestionadas }}</h3>
+                      <p class="mb-0">Reservas en Sistema</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-4">
+                  <div class="card border-0 bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="card-body text-center">
+                      <i class="bi bi-award fs-1 mb-3"></i>
+                      <h3 class="fw-bold">{{ estadisticas.experiencia_años }}</h3>
+                      <p class="mb-0">Año{{ estadisticas.experiencia_años|pluralize }} de Experiencia</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Gráfico o información adicional -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-5">
+                      <i class="bi bi-graph-up-arrow fs-1 text-muted mb-3"></i>
+                      <h5 class="text-muted">Panel de Estadísticas Avanzadas</h5>
+                      <p class="text-muted">Aquí se pueden agregar gráficos y estadísticas más detalladas en futuras versiones.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_css %}
+<style>
+/* Estilos básicos para el modal */
+.btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+</style>
+{% endblock %}
+
+<!-- JavaScript personalizado -->
+<script>
+// Sin JavaScript adicional necesario por ahora
+</script>
+{% endblock %}

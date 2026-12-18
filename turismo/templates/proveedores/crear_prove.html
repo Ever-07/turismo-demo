@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Registrar Proveedor{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header">Registrar Nuevo Proveedor</div>
+  <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+        
+        <h4 class="mb-4 text-primary"><i class="bi bi-building-fill"></i> Registrar Proveedor</h4>
+
+        <fieldset class="border p-3 mb-4">
+          <legend class="float-none w-auto px-2 text-primary">Datos del Proveedor</legend>
+          {% include "proveedores/forms_prove.html" %}
+        </fieldset>
+
+        <!-- Botones -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'proveedores' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Cancelar
+          </a>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle-fill"></i> Guardar Proveedor
+          </button>
+        </div>
+      </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% endblock %}
+
+{% block extra_js %}
+<!-- jQuery y Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    console.log('=== PROVEEDOR FORM DEBUG ===');
+    
+    // Inicializar Select2
+    if ($('#id_idempresas').length > 0) {
+        $('#id_idempresas').select2({
+            width: '100%',
+            placeholder: 'Seleccione una empresa',
+            allowClear: true
+        });
+        console.log('✅ Select2 empresas inicializado');
+    }
+    
+    if ($('#id_idtipos_servicios').length > 0) {
+        $('#id_idtipos_servicios').select2({
+            width: '100%',
+            placeholder: 'Seleccione un tipo de servicio',
+            allowClear: true
+        });
+        console.log('✅ Select2 tipos servicios inicializado');
+    }
+    
+    // Botón Nueva Empresa - Ir a página normal (no popup)
+    $('#btnNuevaEmpresa').on('click', function(e) {
+        e.preventDefault();
+        console.log('🔥 Botón Nueva Empresa clickeado');
+        
+        // Ir a la página de crear empresa con parámetro de retorno
+        window.location.href = "{% url 'crear_empresa' %}?return_to=crear_proveedor";
+    });
+    
+    console.log('=== FIN DEBUG ===');
+});
+</script>
+{% endblock %}

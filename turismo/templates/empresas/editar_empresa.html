@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Empresa{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header">
+    <i class="bi bi-pencil-square"></i> Editar Empresa: {{ empresa.nomenpresa }}
+  </div>
+  <div class="card-body">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'error' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      
+      <fieldset class="border p-3 mb-4">
+        <legend class="float-none w-auto px-2 text-warning">
+          <i class="bi bi-building-fill"></i> Datos de la Empresa
+        </legend>
+        
+        <!-- Información actual de la empresa -->
+        <div class="alert alert-light mb-3">
+          <div class="row">
+            <div class="col-md-4">
+              <strong>ID:</strong> {{ empresa.idempresas }}
+            </div>
+            <div class="col-md-4">
+              <strong>RUC Actual:</strong> {{ empresa.ruc }}
+            </div>
+            <div class="col-md-4">
+              <strong>Razón Social:</strong> {{ empresa.idrazonsocial.nomrazon }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de edición -->
+        {% include 'empresas/form_empresa.html' with formulario=form_empresa %}
+      </fieldset>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'empresas' %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+        </a>
+        <div>
+          <a href="{% url 'empresas' %}" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-x-circle"></i> Cancelar
+          </a>
+          <button type="submit" class="btn btn-warning">
+            <i class="bi bi-check-circle-fill"></i> Actualizar Empresa
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Agregar clases de Bootstrap a los campos del formulario
+document.addEventListener('DOMContentLoaded', function() {
+    // Agregar clase form-control a todos los inputs, selects y textareas
+    const formElements = document.querySelectorAll('input, select, textarea');
+    formElements.forEach(function(element) {
+        if (!element.classList.contains('btn')) {
+            element.classList.add('form-control');
+        }
+    });
+    
+    // Mejorar el aspecto de los selects
+    const selectElements = document.querySelectorAll('select');
+    selectElements.forEach(function(select) {
+        select.classList.add('form-select');
+    });
+});
+</script>
+{% endblock %}
+
+{% endblock %}

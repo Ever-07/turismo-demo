@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+  Dashboard - Sistema Turismo
+{% endblock %}
+
+{% block contenido %}
+  <!-- Bienvenida y resumen del usuario -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h1 class="h3 mb-1">¡Bienvenido, {{ usuario.nombres_completos }}!</h1>
+              <p class="text-muted mb-0">{{ usuario.nombre_rol }} | {{ usuario.nombre_usuario }}</p>
+            </div>
+            <div class="col-md-4 text-end">
+              <div class="d-flex align-items-center justify-content-end">
+                <i class="bi bi-calendar3 me-2 text-primary"></i>
+                <span class="text-muted">{{ "now"|date:"d F Y" }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas principales -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-flex align-items-center justify-content-center mb-3">
+            <div class="icon-circle bg-primary bg-opacity-10">
+              <i class="bi bi-people fs-1 text-primary"></i>
+            </div>
+          </div>
+          <h3 class="stats-number">{{ estadisticas.total_clientes }}</h3>
+          <p class="stats-label mb-0">Clientes Registrados</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-flex align-items-center justify-content-center mb-3">
+            <div class="icon-circle bg-success bg-opacity-10">
+              <i class="bi bi-box-seam fs-1 text-success"></i>
+            </div>
+          </div>
+          <h3 class="stats-number">{{ estadisticas.total_paquetes }}</h3>
+          <p class="stats-label mb-0">Paquetes Turísticos</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-flex align-items-center justify-content-center mb-3">
+            <div class="icon-circle bg-warning bg-opacity-10">
+              <i class="bi bi-calendar-check fs-1 text-warning"></i>
+            </div>
+          </div>
+          <h3 class="stats-number">{{ estadisticas.reservas_activas }}</h3>
+          <p class="stats-label mb-0">Reservas Activas</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-flex align-items-center justify-content-center mb-3">
+            <div class="icon-circle bg-info bg-opacity-10">
+              <i class="bi bi-currency-dollar fs-1 text-info"></i>
+            </div>
+          </div>
+          <h3 class="stats-number">S/. {{ estadisticas.ingresos_totales|floatformat:2 }}</h3>
+          <p class="stats-label mb-0">Ingresos Totales</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas del mes -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle bg-primary bg-opacity-10 me-3">
+              <i class="bi bi-calendar-month text-primary"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">{{ estadisticas.reservas_mes }}</h5>
+              <small class="text-muted">Reservas este mes</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle bg-success bg-opacity-10 me-3">
+              <i class="bi bi-cart-check text-success"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">{{ estadisticas.ventas_mes }}</h5>
+              <small class="text-muted">Ventas este mes</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle bg-warning bg-opacity-10 me-3">
+              <i class="bi bi-currency-dollar text-warning"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">S/. {{ estadisticas.ingresos_mes|floatformat:2 }}</h5>
+              <small class="text-muted">Ingresos este mes</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección de información detallada -->
+  <div class="row">
+    <!-- Paquetes más populares -->
+    <div class="col-md-6 mb-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-star-fill text-warning me-2"></i>
+            Paquetes Más Populares
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if paquetes_populares %}
+            {% for paquete in paquetes_populares %}
+              <div class="dashboard-list-item d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">{{ paquete.nompaquete|truncatechars:30 }}</h6>
+                  <small class="text-muted">S/. {{ paquete.preciopaquete|floatformat:2 }}</small>
+                </div>
+                <span class="badge bg-primary">{{ paquete.total_reservas }} reservas</span>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted text-center">No hay datos disponibles</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Reservas próximas -->
+    <div class="col-md-6 mb-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-event text-info me-2"></i>
+            Reservas Próximas
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if reservas_proximas %}
+            {% for reserva in reservas_proximas %}
+              <div class="dashboard-list-item d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">{{ reserva.idpaquetes.nompaquete|truncatechars:25 }}</h6>
+                  <small class="text-muted">{{ reserva.idclientes }} • {{ reserva.cantidadper }} personas</small>
+                </div>
+                <span class="badge bg-warning">{{ reserva.fechaviaje|date:"d M" }}</span>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted text-center">No hay reservas próximas</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="row">
+    <!-- Estados de reservas -->
+    <div class="col-md-4 mb-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-pie-chart text-success me-2"></i>
+            Estados de Reservas
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if estados_reservas %}
+            {% for estado in estados_reservas %}
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>{{ estado.nomestado }}</span>
+                <span class="badge bg-secondary">{{ estado.total }}</span>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted text-center">No hay datos disponibles</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Servicios con bajo stock -->
+    <div class="col-md-4 mb-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+            Stock Bajo
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if servicios_bajo_stock %}
+            {% for servicio in servicios_bajo_stock %}
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>{{ servicio.nomproduc|truncatechars:20 }}</span>
+                <span class="badge bg-danger">{{ servicio.stock }}</span>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted text-center">Stock normal</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Información de recursos -->
+    <div class="col-md-4 mb-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-info-circle text-primary me-2"></i>
+            Recursos Disponibles
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Colaboradores</span>
+            <span class="badge bg-info">{{ estadisticas.total_colaboradores }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Transportes</span>
+            <span class="badge bg-success">{{ estadisticas.transportes_disponibles }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Ventas Totales</span>
+            <span class="badge bg-warning">{{ estadisticas.total_ventas }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de acceso rápido -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-lightning-fill text-warning me-2"></i>
+            Acceso Rápido
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'clientes' %}" class="quick-access-btn">
+                <i class="bi bi-people"></i>
+                <small>Clientes</small>
+              </a>
+            </div>
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'paquetes' %}" class="quick-access-btn">
+                <i class="bi bi-box-seam"></i>
+                <small>Paquetes</small>
+              </a>
+            </div>
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'reserva' %}" class="quick-access-btn">
+                <i class="bi bi-calendar-check"></i>
+                <small>Reservas</small>
+              </a>
+            </div>
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'trabajadores' %}" class="quick-access-btn">
+                <i class="bi bi-person-badge"></i>
+                <small>Colaboradores</small>
+              </a>
+            </div>
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'transportes' %}" class="quick-access-btn">
+                <i class="bi bi-bus-front"></i>
+                <small>Transportes</small>
+              </a>
+            </div>
+            <div class="col-md-2 mb-3">
+              <a href="{% url 'ventas' %}" class="quick-access-btn">
+                <i class="bi bi-cart-check"></i>
+                <small>Ventas</small>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

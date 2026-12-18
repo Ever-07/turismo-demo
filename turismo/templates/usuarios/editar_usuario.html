@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Usuario{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid py-4">
+  <!-- Encabezado -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-person-gear"></i> Editar Usuario
+          </h2>
+          <p class="text-muted mb-0">Actualizar información del usuario</p>
+        </div>
+        <a href="{% url 'usuarios' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Volver a Usuarios
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario de Edición -->
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-pencil-square"></i> Información del Usuario
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row g-4">
+              <!-- Información del Usuario -->
+              <div class="col-12">
+                <h6 class="text-primary fw-bold mb-3">
+                  <i class="bi bi-person-circle"></i> Datos del Usuario
+                </h6>
+              </div>
+              
+              <div class="col-md-6">
+                <label for="{{ form_usuario.nomusuario.id_for_label }}" class="form-label fw-semibold">
+                  Nombre de Usuario <span class="text-danger">*</span>
+                </label>
+                {{ form_usuario.nomusuario }}
+                {% if form_usuario.nomusuario.errors %}
+                  <div class="text-danger small mt-1">
+                    {% for error in form_usuario.nomusuario.errors %}
+                      <div>{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6">
+                <label for="{{ form_usuario.idcolaboradores.id_for_label }}" class="form-label fw-semibold">
+                  Colaborador <span class="text-danger">*</span>
+                </label>
+                {{ form_usuario.idcolaboradores }}
+                {% if form_usuario.idcolaboradores.errors %}
+                  <div class="text-danger small mt-1">
+                    {% for error in form_usuario.idcolaboradores.errors %}
+                      <div>{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Foto de Perfil -->
+              <div class="col-12">
+                <label for="{{ form_usuario.foto.id_for_label }}" class="form-label fw-semibold">
+                  Foto de Perfil
+                </label>
+                {% if usuario.foto %}
+                  <div class="mb-2">
+                    <img src="{{ usuario.foto.url }}" alt="Foto actual" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+                    <p class="text-muted small mt-1">Foto actual</p>
+                  </div>
+                {% endif %}
+                {{ form_usuario.foto }}
+                {% if form_usuario.foto.errors %}
+                  <div class="text-danger small mt-1">
+                    {% for error in form_usuario.foto.errors %}
+                      <div>{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Cambiar Contraseña -->
+              <div class="col-12 mt-4">
+                <h6 class="text-primary fw-bold mb-3">
+                  <i class="bi bi-key"></i> Cambiar Contraseña (Opcional)
+                </h6>
+                <div class="alert alert-info">
+                  <i class="bi bi-info-circle"></i> Deje estos campos vacíos si no desea cambiar la contraseña.
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label for="contra" class="form-label fw-semibold">
+                  Nueva Contraseña
+                </label>
+                <input type="password" class="form-control" id="contra" name="contra" 
+                       placeholder="Mínimo 6 caracteres" minlength="6">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="confirmar_contra" class="form-label fw-semibold">
+                  Confirmar Contraseña
+                </label>
+                <input type="password" class="form-control" id="confirmar_contra" name="confirmar_contra" 
+                       placeholder="Repita la contraseña">
+              </div>
+
+              <!-- Información Adicional -->
+              <div class="col-12 mt-4">
+                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  <div>
+                    <strong>Importante:</strong> Los cambios en el usuario afectarán inmediatamente su acceso al sistema.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex justify-content-end gap-2">
+                  <a href="{% url 'usuarios' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                  </a>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Actualizar Usuario
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validación de contraseñas
+    const contraInput = document.getElementById('contra');
+    const confirmarContraInput = document.getElementById('confirmar_contra');
+    
+    function validarContraseñas() {
+        const contra = contraInput.value;
+        const confirmarContra = confirmarContraInput.value;
+        
+        if (contra || confirmarContra) {
+            if (contra !== confirmarContra) {
+                confirmarContraInput.setCustomValidity('Las contraseñas no coinciden');
+            } else if (contra.length < 6) {
+                contraInput.setCustomValidity('La contraseña debe tener al menos 6 caracteres');
+            } else {
+                contraInput.setCustomValidity('');
+                confirmarContraInput.setCustomValidity('');
+            }
+        } else {
+            contraInput.setCustomValidity('');
+            confirmarContraInput.setCustomValidity('');
+        }
+    }
+    
+    if (contraInput && confirmarContraInput) {
+        contraInput.addEventListener('input', validarContraseñas);
+        confirmarContraInput.addEventListener('input', validarContraseñas);
+    }
+
+    // Confirmación antes de enviar
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('¿Está seguro de que desea actualizar este usuario?')) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

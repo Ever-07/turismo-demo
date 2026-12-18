@@ -1,0 +1,201 @@
+<div class="row g-3">
+    {% for campo in formulario.visible_fields %}
+        {% comment %}
+        Definir el ancho de columna según el tipo de campo y formulario
+        - Campos de persona: nombres y apellidos en una columna completa (col-12) para mejor legibilidad
+        - Campos de colaborador: todos en 12 columnas  
+        - Campos de contrato: fechas en 6, resto en 12
+        {% endcomment %}
+        
+        {% if campo.name == 'nombres' or campo.name == 'apellido1' or campo.name == 'apellido2' %}
+            <div class="col-12">
+        {% elif campo.name == 'fechain' or campo.name == 'fechafin' %}
+            <div class="col-md-6">
+        {% elif campo.name == 'sueldo' %}
+            <div class="col-md-6">
+        {% elif campo.name == 'direccion' or campo.name == 'condiciones' %}
+            <div class="col-12">
+        {% elif campo.name == 'idtipos_docs' or campo.name == 'nrodoc' %}
+            <div class="col-md-6">
+        {% else %}
+            <div class="col-md-6">
+        {% endif %}
+        
+            <label for="{{ campo.id_for_label }}" class="form-label fw-semibold text-dark">
+                {{ campo.label }}
+                {% if campo.field.required %}<span class="text-danger fw-bold">*</span>{% endif %}
+            </label>
+
+            {% if campo.name == "condiciones" %}
+                <textarea
+                    name="{{ campo.name }}"
+                    class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+                    id="{{ campo.id_for_label }}"
+                    placeholder="Describe las condiciones del contrato..."
+                    rows="4"
+                    {% if campo.field.required %}required{% endif %}
+                    {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                >{{ campo.value|default_if_none:'' }}</textarea>
+
+            {% elif campo.name == "fechain" or campo.name == "fechafin" %}
+                <input
+                    type="date"
+                    name="{{ campo.name }}"
+                    id="{{ campo.id_for_label }}"
+                    class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+                    value="{{ campo.value|default_if_none:'' }}"
+                    {% if campo.field.required %}required{% endif %}
+                    {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                />
+
+            {% elif campo.name == "sueldo" %}
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-light">
+                        <i class="bi bi-currency-dollar text-success"></i> S/
+                    </span>
+                    <input
+                        type="number"
+                        name="{{ campo.name }}"
+                        id="{{ campo.id_for_label }}"
+                        class="form-control {% if campo.errors %}is-invalid{% endif %}"
+                        placeholder="0.00"
+                        value="{{ campo.value|default_if_none:'' }}"
+                        step="0.01"
+                        min="0"
+                        max="99999.99"
+                        {% if campo.field.required %}required{% endif %}
+                        {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                    />
+                </div>
+
+            {% elif campo.name == "nrodoc" %}
+                <input
+                    type="{{ campo.field.widget.input_type }}"
+                    class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+                    name="{{ campo.name }}"
+                    id="{{ campo.id_for_label }}"
+                    placeholder="Ingrese número de documento"
+                    value="{{ campo.value|default_if_none:'' }}"
+                    maxlength="{{ campo.field.max_length|default:'' }}"
+                    {% if campo.field.required %}required{% endif %}
+                    {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                />
+
+            {% elif campo.name == "telefono" %}
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-light">
+                        <i class="bi bi-telephone text-primary"></i>
+                    </span>
+                    <input
+                        type="tel"
+                        class="form-control {% if campo.errors %}is-invalid{% endif %}"
+                        name="{{ campo.name }}"
+                        id="{{ campo.id_for_label }}"
+                        placeholder="999 999 999"
+                        value="{{ campo.value|default_if_none:'' }}"
+                        pattern="[0-9]{9}"
+                        maxlength="9"
+                        {% if campo.field.required %}required{% endif %}
+                        {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                    />
+                </div>
+
+            {% elif campo.name == "correo" %}
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-light">
+                        <i class="bi bi-envelope text-info"></i>
+                    </span>
+                    <input
+                        type="email"
+                        class="form-control {% if campo.errors %}is-invalid{% endif %}"
+                        name="{{ campo.name }}"
+                        id="{{ campo.id_for_label }}"
+                        placeholder="ejemplo@correo.com"
+                        value="{{ campo.value|default_if_none:'' }}"
+                        {% if campo.field.required %}required{% endif %}
+                        {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                    />
+                </div>
+
+            {% elif campo.name == "direccion" %}
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-light">
+                        <i class="bi bi-geo-alt text-warning"></i>
+                    </span>
+                    <input
+                        type="text"
+                        class="form-control {% if campo.errors %}is-invalid{% endif %}"
+                        name="{{ campo.name }}"
+                        id="{{ campo.id_for_label }}"
+                        placeholder="Ingrese dirección completa"
+                        value="{{ campo.value|default_if_none:'' }}"
+                        {% if campo.field.required %}required{% endif %}
+                        {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                    />
+                </div>
+
+            {% elif campo.field.widget.input_type == "select" %}
+                <select
+                    name="{{ campo.name }}"
+                    class="form-select shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+                    id="{{ campo.id_for_label }}"
+                    {% if campo.field.required %}required{% endif %}
+                    {% if campo.field.widget.attrs.readonly %}disabled{% endif %}
+                >
+                    <option value="" class="text-muted">-- Seleccione {{ campo.label }} --</option>
+                    {% for opcion in campo.field.choices %}
+                        {% if opcion.0 %}
+                            <option value="{{ opcion.0 }}" {% if opcion.0 == campo.value %}selected{% endif %}>
+                                {{ opcion.1 }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                {% if campo.field.widget.attrs.readonly %}
+                    <input type="hidden" name="{{ campo.name }}" value="{{ campo.value }}">
+                {% endif %}
+
+            {% else %}
+                <input
+                    type="{{ campo.field.widget.input_type }}"
+                    class="form-control shadow-sm {% if campo.errors %}is-invalid{% endif %}"
+                    name="{{ campo.name }}"
+                    id="{{ campo.id_for_label }}"
+                    placeholder="Ingrese {{ campo.label|lower }}"
+                    value="{{ campo.value|default_if_none:'' }}"
+                    {% if campo.field.widget.attrs.maxlength %}maxlength="{{ campo.field.widget.attrs.maxlength }}"{% endif %}
+                    {% if campo.field.required %}required{% endif %}
+                    {% if campo.field.widget.attrs.readonly %}readonly{% endif %}
+                />
+            {% endif %}
+
+            {% if campo.help_text %}
+                <div class="form-text text-muted">
+                    <i class="bi bi-info-circle"></i> {{ campo.help_text }}
+                </div>
+            {% endif %}
+            
+            {% if campo.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in campo.errors %}
+                        <i class="bi bi-exclamation-triangle-fill text-danger"></i> {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+{% for hidden in formulario.hidden_fields %}
+    {{ hidden }}
+{% endfor %}
+
+{% if formulario.non_field_errors %}
+    <div class="alert alert-danger mt-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>Errores del formulario:</strong>
+        {% for error in formulario.non_field_errors %}
+            <br>{{ error }}
+        {% endfor %}
+    </div>
+{% endif %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Reportes Generales{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+  <h3 class="mb-4 text-primary"><i class="bi bi-bar-chart-line"></i> Reportes Generales</h3>
+
+ 
+
+  <!-- Tarjetas de reportes -->
+  <div class="row g-4">
+    <!-- Reporte de Ventas -->
+    <div class="col-md-4">
+      <div class="card text-white bg-success shadow-sm h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title"><i class="bi bi-cash-coin"></i> Ventas Totales</h5>
+            <p class="card-text">Ver resumen de ingresos por ventas según filtro seleccionado.</p>
+          </div>
+          <a href="{% url 'reporte_venta' %}" class="btn btn-light mt-3">Ver Reporte</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reporte de Reservas -->
+    <div class="col-md-4">
+      <div class="card text-white bg-primary shadow-sm h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title"><i class="bi bi-calendar2-check"></i> Reservas</h5>
+            <p class="card-text">Cantidad y detalle de reservas por día, mes o año.</p>
+          </div>
+          <a href="{% url 'reporte_reserva' %}" class="btn btn-light mt-3">Ver Reporte</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reporte de Transportes -->
+    <div class="col-md-4">
+      <div class="card text-white bg-warning shadow-sm h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title"><i class="bi bi-bus-front"></i> Transportes</h5>
+            <p class="card-text">Costos totales y rutas usadas por periodo.</p>
+          </div>
+          <a href="{% url 'reporte_transporte' %}" class="btn btn-light mt-3">Ver Reporte</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reporte de Servicios -->
+    <div class="col-md-4">
+      <div class="card text-white bg-info shadow-sm h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title"><i class="bi bi-gear-wide-connected"></i> Servicios</h5>
+            <p class="card-text">Servicios contratados o adicionales por día, mes o año.</p>
+          </div>
+          <a href="{% url 'reporte_servicios' %}" class="btn btn-light mt-3">Ver Reporte</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reporte General -->
+    <div class="col-md-4">
+      <div class="card text-white bg-dark shadow-sm h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title"><i class="bi bi-clipboard-data"></i> Resumen General</h5>
+            <p class="card-text">Todo lo ganado y gastado por ventas, servicios y transportes.</p>
+          </div>
+          <a href="{% url 'reporte_resumen_general' %}" class="btn btn-light mt-3">Ver Reporte</a>
+        </div>
+      </div>
+    </div>
+    <!-- Agradecimiento -->
+    <!-- Agradecimiento -->
+<div class="col-md-4">
+  <div class="card text-white bg-info shadow-sm h-100" style="background: linear-gradient(135deg, #d99adf 0%, #fa0707 100%);">
+    <div class="card-body d-flex flex-column justify-content-between">
+      <div>
+        <h5 class="card-title"><i class="bi bi-stars"></i> ¡Gracias por su atención!</h5>
+        <p class="card-text">Este sistema fue desarrollado con dedicación por el <strong>Grupo 3</strong>. ¡Esperamos que haya sido de gran utilidad!</p>
+      </div>
+      <a href="../conlusiones/conclusion.html" class="btn btn-light mt-3">Ver Conclusión</a>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+{% endblock %}

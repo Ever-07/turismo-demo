@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Crear Venta{% endblock %}
+
+{% block contenido %}
+<div class="container">
+  <h3 class="mb-4 text-primary"><i class="bi bi-receipt-cutoff"></i> Registrar Nueva Venta</h3>
+
+  <!-- Mensajes del sistema -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+<input type="hidden" id="tipo_cliente" value="{{ tipo_cliente }}">
+<input type="hidden" id="precio_paquete" value="{{ precio_paquete }}">
+<input type="hidden" id="adelanto_reserva" value="{{ detalles_reserva.adelanto|floatformat:2 }}">
+
+  <form method="POST" novalidate>
+    {% csrf_token %}
+
+    <!-- Datos generales -->
+    <h5 class="fw-bold text-secondary">📟 Datos generales de la venta</h5>
+    <div class="row">
+      <div class="col-md-4">
+        <label class="form-label fw-bold">Código de venta <span class="text-success">(Auto-generado)</span></label>
+        <input type="text" name="codigo_venta" class="form-control bg-light" value="{{ form_venta.codigo_venta.value|default_if_none:'' }}" readonly>
+        <small class="form-text text-muted">Este código se genera automáticamente</small>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">Fecha de venta <span class="text-info">(Fecha actual)</span></label>
+        <div class="input-group">
+          <input type="date" name="fechaventa" class="form-control" value="{{ form_venta.initial.fechaventa|date:'Y-m-d' }}" readonly>
+          <button type="button" class="btn btn-outline-secondary" onclick="actualizarFecha()" title="Actualizar a fecha actual">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+        <small class="form-text text-muted">Se establece automáticamente la fecha actual del sistema</small>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">Método de pago</label>
+        <select name="idmetodos_pagos" class="form-select" required>
+          <option value="">-- Seleccione método --</option>
+          {% for metodo in metodos_pago %}
+            <option value="{{ metodo.idmetodos_pagos }}">{{ metodo.tipometodo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Selección de reserva -->
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <label class="form-label fw-bold">Reserva</label>
+        <select name="idreservas" class="form-select" onchange="location.href='?reserva=' + this.value" required>
+        <option value="">-- Seleccione una reserva --</option>
+  {% for r in reservas %}
+  {% with r.idreservas|stringformat:"s" as rid %}
+    <option value="{{ r.idreservas }}" {% if request.GET.reserva == rid %}selected{% endif %}>
+      Reserva:{{ r.idreservas }} - {{ r.idclientes.idpersonas.nombres }} - {{ r.idpaquetes.nombre }}
+    </option>
+  {% endwith %}
+{% endfor %}
+
+</select>
+        <small class="form-text text-muted">Al seleccionar una reserva se cargarán automáticamente los detalles.</small>
+      </div>
+    </div>
+
+    <!-- Datos de la reserva seleccionada -->
+    {% if detalles_reserva %}
+<div class="mt-3 p-3 border rounded bg-light">
+  <h6 class="fw-bold mb-3">🧾 Detalles de la reserva</h6>
+  <div class="row">
+    <div class="col-md-4">
+      <label class="form-label">Cliente</label>
+      <input type="text" class="form-control" value="{{ detalles_reserva.cliente }}" readonly>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Fecha de reserva</label>
+      <input type="date" class="form-control" value="{{ detalles_reserva.fecha_reserva|date:'Y-m-d' }}" readonly>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Fecha de salida</label>
+      <input type="date" class="form-control" value="{{ detalles_reserva.fecha_salida|date:'Y-m-d' }}" readonly>
+
+    </div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-4">
+      <label class="form-label">Adelanto</label>
+      <input type="text" class="form-control" value="S/. {{ detalles_reserva.adelanto }}" readonly>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Estado de reserva</label>
+      <input type="text" class="form-control" value="{{ detalles_reserva.estado }}" readonly>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Cantidad de personas</label>
+      <input type="number" class="form-control" value="{{ detalles_reserva.personas }}" readonly>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Nueva reserva</label>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-success" onclick="abrirNuevaReserva()">
+            <i class="bi bi-plus-circle"></i> Registrar nueva reserva
+          </button>
+        </div>
+        <small class="form-text text-muted">Se abrirá en una nueva pestaña para crear la reserva</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Acciones adicionales</label>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-outline-info" onclick="refrescarReservas()">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar lista de reservas
+          </button>
+        </div>
+        <small class="form-text text-muted">Refresca la página para mostrar nuevas reservas</small>
+      </div>
+    </div>
+
+    <!-- Servicios incluidos -->
+<h5 class="mt-4 fw-bold text-secondary">✅ Servicios incluidos en el paquete</h5>
+<div class="table-responsive">
+  <table class="table table-bordered table-sm" id="servicios-incluidos">
+    <thead class="table-success">
+      <tr>
+        <th>Servicio</th>
+        <th>Cantidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if servicios_incluidos %}
+        {% for si in servicios_incluidos %}
+          <tr>
+            <td>{{ si.idservicios.nomproduc }}</td>
+            <td>{{ si.cantproduc }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="2" class="text-center text-muted">
+            Seleccione una reserva para ver los servicios incluidos
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+
+    <!-- Servicios adicionales -->
+    <h5 class="mt-4 fw-bold text-secondary">➕ Servicios adicionales</h5>
+    <div id="servicios-adicionales">
+      <div class="row mb-2">
+        <div class="col-md-6">
+          <label class="form-label">Servicio</label>
+          <select class="form-select" id="servicio-adicional">
+          <option value="">-- Seleccione servicio --</option>
+          {% for servicio in servicios_extra %}
+            <option value="{{ servicio.idservicios }}">{{ servicio.nomproduc }}</option>
+          {% endfor %}
+        </select>
+
+
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Cantidad</label>
+          <input type="number" class="form-control" value="1" min="1">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Precio</label>
+          <input type="number" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-primary" onclick="agregarServicio()">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="agregarFilaServicio()">
+      <i class="bi bi-plus-circle"></i> Añadir servicio
+    </button>
+
+    <!-- Tabla resumen de servicios adicionales -->
+    <div class="table-responsive">
+      <h6 class="fw-bold text-secondary">Resumen de servicios adicionales seleccionados</h6>
+      <table class="table table-striped table-sm">
+        <thead class="table-info">
+          <tr><th>Servicio</th><th>Cantidad</th><th>Precio Unitario</th><th>Subtotal</th><th class="text-center">Acciones</th></tr>
+        </thead>
+        <tbody id="servicios-adicionales-lista">
+          <tr id="no-servicios">
+            <td colspan="5" class="text-center text-muted">No hay servicios adicionales agregados</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Totales -->
+    <h5 class="fw-bold text-secondary">💰 Totales</h5>
+    <div class="row">
+      <div class="col-md-3">
+        <label class="form-label">Subtotal</label>
+        <input type="text" name="subtotalventa" class="form-control" id="subtotal" value="0.00" readonly>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">IGV (18%)</label>
+        <input type="text" name="igv" class="form-control" id="igv" value="0.00" readonly>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Descuento</label>
+        <input type="number" name="descuento" class="form-control" id="descuento" value="0.00" step="0.01" onchange="calcularTotales()">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Total</label>
+        <input type="text" name="pagofinal" class="form-control" id="total" value="0.00" readonly>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-3">
+        <label class="form-label">Restante por pagar</label>
+        <input type="text" name="restantepago" class="form-control" id="restante" value="0.00" readonly>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">Estado de pago</label>
+        <select name="idestados_pagos" class="form-select" required>
+          <option value="">-- Seleccione estado --</option>
+          {% for estado in estados_pago %}
+            <option value="{{ estado.idestados_pagos }}">{{ estado.nompagoesta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <!-- Campo oculto para colaborador - se debe pasar desde la vista -->
+        <input type="hidden" name="idcolaboradores" value="{{ colaborador_id }}">
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="mt-4">
+      <button class="btn btn-success" type="submit" onclick="return validarFormulario()">
+        <i class="bi bi-save"></i> Registrar
+      </button>
+      <a href="{% url 'ventas' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+    
+    <!-- Campos ocultos para JavaScript -->
+    <div id="campos-servicios-hidden" style="display: none;"></div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 🟢 Destacar visualmente código de venta auto-generado
+    const codigoVentaInput = document.querySelector('input[name="codigo_venta"]');
+    if (codigoVentaInput) {
+        codigoVentaInput.style.backgroundColor = '#e8f5e8';
+        codigoVentaInput.style.border = '2px solid #28a745';
+        codigoVentaInput.setAttribute('data-bs-toggle', 'tooltip');
+        codigoVentaInput.setAttribute('data-bs-placement', 'top');
+        codigoVentaInput.setAttribute('title', 'Código generado automáticamente: ' + codigoVentaInput.value);
+    }
+
+    // 🟡 Establecer y destacar la fecha actual
+    const fechaVentaInput = document.querySelector('input[name="fechaventa"]');
+    if (fechaVentaInput) {
+        const hoy = new Date();
+        const fechaFormateada = hoy.toISOString().split('T')[0];
+        fechaVentaInput.value = fechaFormateada;
+        fechaVentaInput.style.backgroundColor = '#fff3cd';
+        fechaVentaInput.title = 'Fecha actual del sistema: ' + fechaFormateada;
+    }
+
+    // 🟢 Tooltips Bootstrap
+    if (typeof bootstrap !== 'undefined') {
+        const tooltipList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            .map(el => new bootstrap.Tooltip(el));
+    }
+
+    // 🔄 Calcular totales iniciales si hay precio de paquete
+    const precioPaquete = parseFloat(document.getElementById('precio_paquete').value) || 0;
+    if (precioPaquete > 0) {
+        document.getElementById('subtotal').value = precioPaquete.toFixed(2);
+        calcularTotales();
+    }
+});
+
+// ✅ Agregar servicio adicional
+function agregarServicio() {
+    const servicioSelect = document.querySelector('#servicios-adicionales select');
+    const cantidadInput = document.querySelector('#servicios-adicionales input[type="number"]');
+    const precioInput = document.querySelector('#servicios-adicionales input[step="0.01"]');
+
+    if (servicioSelect.value && cantidadInput.value && precioInput.value) {
+        const nombreServicio = servicioSelect.options[servicioSelect.selectedIndex].text;
+        const idServicio = servicioSelect.value;
+        const cantidad = parseInt(cantidadInput.value);
+        const precio = parseFloat(precioInput.value).toFixed(2);
+        const subtotal = (cantidad * precio).toFixed(2);
+
+        const tbody = document.getElementById('servicios-adicionales-lista');
+        const noServicios = document.getElementById('no-servicios');
+        if (noServicios) noServicios.remove();
+
+        // 🟢 Agregar fila visual
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${nombreServicio}</td>
+            <td>${cantidad}</td>
+            <td>S/. ${precio}</td>
+            <td>S/. ${subtotal}</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-danger" onclick="eliminarServicio(this)">Eliminar</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+
+        // 🟡 Agregar inputs ocultos
+        const hiddenContainer = document.getElementById('campos-servicios-hidden');
+        hiddenContainer.innerHTML += `
+            <input type="hidden" name="servicios_extra_ids[]" value="${idServicio}">
+            <input type="hidden" name="servicios_extra_cantidades[]" value="${cantidad}">
+            <input type="hidden" name="servicios_extra_precios[]" value="${precio}">
+        `;
+
+        // Limpiar campos
+        servicioSelect.value = '';
+        cantidadInput.value = '1';
+        precioInput.value = '';
+
+        // Actualizar totales
+        actualizarSubtotal();
+    }
+
+}
+
+// ✅ Eliminar fila de servicio
+function eliminarServicio(btn) {
+    btn.closest('tr').remove();
+    const tbody = document.getElementById('servicios-adicionales-lista');
+    if (tbody.children.length === 0) {
+        tbody.innerHTML = '<tr id="no-servicios"><td colspan="5" class="text-center text-muted">No hay servicios adicionales agregados</td></tr>';
+    }
+    actualizarSubtotal();
+}
+
+// ✅ Actualizar subtotal + recalcular totales
+function actualizarSubtotal() {
+    const filas = document.querySelectorAll('#servicios-adicionales-lista tr:not(#no-servicios)');
+    let subtotalExtras = 0;
+
+    filas.forEach(fila => {
+        const celdaSubtotal = fila.cells[3].textContent.replace('S/. ', '');
+        subtotalExtras += parseFloat(celdaSubtotal);
+    });
+
+    const precioPaquete = parseFloat(document.getElementById('precio_paquete').value) || 0;
+    document.getElementById('subtotal').value = (precioPaquete + subtotalExtras).toFixed(2);
+    calcularTotales();
+}
+
+// ✅ Calcular IGV, total y restante según cliente
+function calcularTotales() {
+    const tipoCliente = document.getElementById('tipo_cliente').value;
+    const subtotal = parseFloat(document.getElementById('subtotal').value) || 0;
+    const descuento = parseFloat(document.getElementById('descuento').value) || 0;
+    const adelanto = parseFloat(document.getElementById('adelanto_reserva').value) || 0;
+
+    const baseImponible = subtotal - descuento;
+    const igv = tipoCliente === 'natural' ? baseImponible * 0.18 : 0;
+    const total = baseImponible + igv;
+    const restante = Math.max(0, total - adelanto);
+
+    document.getElementById('igv').value = igv.toFixed(2);
+    document.getElementById('total').value = total.toFixed(2);
+    document.getElementById('restante').value = restante.toFixed(2);
+}
+
+// ✅ Botón para actualizar fecha manualmente
+function actualizarFecha() {
+    const fechaVentaInput = document.querySelector('input[name="fechaventa"]');
+    if (fechaVentaInput) {
+        const hoy = new Date();
+        const fechaFormateada = hoy.toISOString().split('T')[0];
+        fechaVentaInput.value = fechaFormateada;
+        fechaVentaInput.style.backgroundColor = '#d4edda';
+        setTimeout(() => {
+            fechaVentaInput.style.backgroundColor = '#fff3cd';
+        }, 500);
+    }
+}
+
+// ✅ Abrir página de nueva reserva
+function abrirNuevaReserva() {
+    const url = "{% url 'crear_reserva' %}?redirect_to=crear_venta";
+    window.open(url, '_blank');
+}
+
+// ✅ Refrescar lista de reservas
+function refrescarReservas() {
+    location.reload();
+}
+
+// ✅ Validar formulario antes de enviar
+function validarFormulario() {
+    const reservaSelect = document.querySelector('select[name="idreservas"]');
+    const metodoPagoSelect = document.querySelector('select[name="idmetodos_pagos"]');
+    const estadoPagoSelect = document.querySelector('select[name="idestados_pagos"]');
+
+    if (!reservaSelect.value) {
+        alert('Por favor, seleccione una reserva.');
+        reservaSelect.focus();
+        return false;
+    }
+
+    if (!metodoPagoSelect.value) {
+        alert('Por favor, seleccione un método de pago.');
+        metodoPagoSelect.focus();
+        return false;
+    }
+
+    if (!estadoPagoSelect.value) {
+        alert('Por favor, seleccione un estado de pago.');
+        estadoPagoSelect.focus();
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Reserva{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header bg-warning text-dark">
+    <i class="bi bi-pencil-square me-2"></i>
+    ✏️ Editar Reserva #{{ reserva.idreservas }}
+  </div>
+  <div class="card-body">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" id="reservaForm">
+      {% csrf_token %}
+
+      <!-- Datos básicos de la reserva -->
+      <fieldset class="border rounded-3 p-4 mb-4">
+        <legend class="float-none w-auto px-3 fw-bold text-primary">📑 Datos de la Reserva</legend>
+        {% include "reserva/forms_reser.html" %}
+      </fieldset>
+
+      <!-- Sección de Transportes -->
+      <fieldset class="border rounded-3 p-4 mb-4">
+        <legend class="float-none w-auto px-3 fw-bold text-success">🚌 Transportes Asignados</legend>
+        <div id="transportes-section">
+          {{ transportes_formset.management_form }}
+          <div id="transportes-container">
+            {% for form in transportes_formset %}
+              <div class="transporte-form border rounded p-3 mb-3 bg-light">
+                <div class="row">
+                  <div class="col-md-5">
+                    <label class="form-label fw-bold">Transporte</label>
+                    <select name="{{ form.idtransportes.name }}" class="form-select shadow-sm" id="{{ form.idtransportes.id_for_label }}">
+                      <option value="">Seleccione un transporte</option>
+                      {% for choice in form.idtransportes.field.choices %}
+                        <option value="{{ choice.0 }}" {% if choice.0 == form.idtransportes.value %}selected{% endif %}>
+                          {{ choice.1 }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    {% if form.idtransportes.errors %}
+                      <div class="invalid-feedback d-block">{{ form.idtransportes.errors.as_text }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">Cantidad Ocupada</label>
+                    <input type="number" 
+                           name="{{ form.cantidad_ocupada.name }}" 
+                           class="form-control shadow-sm" 
+                           id="{{ form.cantidad_ocupada.id_for_label }}"
+                           value="{{ form.cantidad_ocupada.value|default_if_none:'' }}"
+                           placeholder="Cantidad"
+                           min="1">
+                    {% if form.cantidad_ocupada.errors %}
+                      <div class="invalid-feedback d-block">{{ form.cantidad_ocupada.errors.as_text }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-3 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-transporte">
+                      <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                  </div>
+                </div>
+                {% for hidden in form.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn-success btn-sm" id="add-transporte">
+            <i class="bi bi-plus-circle"></i> Agregar Transporte
+          </button>
+        </div>
+      </fieldset>
+
+      <!-- Sección de Colaboradores -->
+      <fieldset class="border rounded-3 p-4 mb-4">
+        <legend class="float-none w-auto px-3 fw-bold text-info">👥 Colaboradores Asignados</legend>
+        <div id="colaboradores-section">
+          {{ colaboradores_formset.management_form }}
+          <div id="colaboradores-container">
+            {% for form in colaboradores_formset %}
+              <div class="colaborador-form border rounded p-3 mb-3 bg-light">
+                <div class="row">
+                  <div class="col-md-5">
+                    <label class="form-label fw-bold">Colaborador</label>
+                    <select name="{{ form.idcolaboradores.name }}" class="form-select shadow-sm" id="{{ form.idcolaboradores.id_for_label }}">
+                      <option value="">Seleccione un colaborador</option>
+                      {% for choice in form.idcolaboradores.field.choices %}
+                        <option value="{{ choice.0 }}" {% if choice.0 == form.idcolaboradores.value %}selected{% endif %}>
+                          {{ choice.1 }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    {% if form.idcolaboradores.errors %}
+                      <div class="invalid-feedback d-block">{{ form.idcolaboradores.errors.as_text }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">Función</label>
+                    <select name="{{ form.idfunciones.name }}" class="form-select shadow-sm" id="{{ form.idfunciones.id_for_label }}">
+                      <option value="">Seleccione una función</option>
+                      {% for choice in form.idfunciones.field.choices %}
+                        <option value="{{ choice.0 }}" {% if choice.0 == form.idfunciones.value %}selected{% endif %}>
+                          {{ choice.1 }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    {% if form.idfunciones.errors %}
+                      <div class="invalid-feedback d-block">{{ form.idfunciones.errors.as_text }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-3 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-colaborador">
+                      <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                  </div>
+                </div>
+                {% for hidden in form.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn-info btn-sm" id="add-colaborador">
+            <i class="bi bi-plus-circle"></i> Agregar Colaborador
+          </button>
+        </div>
+      </fieldset>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'reserva' %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left-circle"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-warning">
+          <i class="bi bi-check-circle-fill"></i> Actualizar Reserva
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Función para agregar transporte
+    document.getElementById('add-transporte').addEventListener('click', function() {
+        const container = document.getElementById('transportes-container');
+        const totalForms = document.querySelector('#id_transportes-TOTAL_FORMS');
+        const formIdx = parseInt(totalForms.value);
+        
+        // Obtener las opciones del primer select para replicarlas
+        const firstSelect = container.querySelector('select[name*="idtransportes"]');
+        let optionsHtml = '<option value="">Seleccione un transporte</option>';
+        if (firstSelect) {
+            for (let i = 1; i < firstSelect.options.length; i++) {
+                const option = firstSelect.options[i];
+                optionsHtml += `<option value="${option.value}">${option.text}</option>`;
+            }
+        }
+        
+        const newFormHtml = `
+            <div class="transporte-form border rounded p-3 mb-3 bg-light">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Transporte</label>
+                        <select name="transportes-${formIdx}-idtransportes" class="form-select shadow-sm">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Cantidad Ocupada</label>
+                        <input type="number" name="transportes-${formIdx}-cantidad_ocupada" class="form-control shadow-sm" placeholder="Cantidad" min="1">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm remove-transporte">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="transportes-${formIdx}-DELETE" id="id_transportes-${formIdx}-DELETE">
+                <input type="hidden" name="transportes-${formIdx}-id" id="id_transportes-${formIdx}-id">
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', newFormHtml);
+        totalForms.value = formIdx + 1;
+    });
+
+    // Función para agregar colaborador
+    document.getElementById('add-colaborador').addEventListener('click', function() {
+        const container = document.getElementById('colaboradores-container');
+        const totalForms = document.querySelector('#id_colaboradores-TOTAL_FORMS');
+        const formIdx = parseInt(totalForms.value);
+        
+        // Obtener las opciones del primer select para replicarlas
+        const firstColabSelect = container.querySelector('select[name*="idcolaboradores"]');
+        const firstFuncSelect = container.querySelector('select[name*="idfunciones"]');
+        
+        let colabOptionsHtml = '<option value="">Seleccione un colaborador</option>';
+        if (firstColabSelect) {
+            for (let i = 1; i < firstColabSelect.options.length; i++) {
+                const option = firstColabSelect.options[i];
+                colabOptionsHtml += `<option value="${option.value}">${option.text}</option>`;
+            }
+        }
+        
+        let funcOptionsHtml = '<option value="">Seleccione una función</option>';
+        if (firstFuncSelect) {
+            for (let i = 1; i < firstFuncSelect.options.length; i++) {
+                const option = firstFuncSelect.options[i];
+                funcOptionsHtml += `<option value="${option.value}">${option.text}</option>`;
+            }
+        }
+        
+        const newFormHtml = `
+            <div class="colaborador-form border rounded p-3 mb-3 bg-light">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Colaborador</label>
+                        <select name="colaboradores-${formIdx}-idcolaboradores" class="form-select shadow-sm">
+                            ${colabOptionsHtml}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Función</label>
+                        <select name="colaboradores-${formIdx}-idfunciones" class="form-select shadow-sm">
+                            ${funcOptionsHtml}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm remove-colaborador">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="colaboradores-${formIdx}-DELETE" id="id_colaboradores-${formIdx}-DELETE">
+                <input type="hidden" name="colaboradores-${formIdx}-id" id="id_colaboradores-${formIdx}-id">
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', newFormHtml);
+        totalForms.value = formIdx + 1;
+    });
+
+    // Función para eliminar transportes
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-transporte') || e.target.closest('.remove-transporte')) {
+            const form = e.target.closest('.transporte-form');
+            const deleteInput = form.querySelector('input[name$="-DELETE"]');
+            
+            if (deleteInput) {
+                deleteInput.checked = true;
+                form.style.display = 'none';
+            } else {
+                form.remove();
+            }
+        }
+    });
+
+    // Función para eliminar colaboradores
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-colaborador') || e.target.closest('.remove-colaborador')) {
+            const form = e.target.closest('.colaborador-form');
+            const deleteInput = form.querySelector('input[name$="-DELETE"]');
+            
+            if (deleteInput) {
+                deleteInput.checked = true;
+                form.style.display = 'none';
+            } else {
+                form.remove();
+            }
+        }
+    });
+});
+</script>
+
+{% endblock %}

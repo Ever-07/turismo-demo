@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titulo %}Colaboradores - Sistema Turismo{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header">Lista de colaboradores</div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <a href="{% url 'crear_trabajador' %}" class="btn btn-success">Agregar nuevo colaborador</a>
+      </div>
+      <div class="col-md-6">
+        <form method="GET" class="d-flex">
+          <input type="text" name="busqueda" class="form-control me-2" placeholder="Buscar colaboradores..." value="{{ busqueda }}">
+          <button type="submit" class="btn btn-primary">Buscar</button>
+          {% if busqueda %}
+            <a href="{% url 'trabajadores' %}" class="btn btn-secondary ms-2">Limpiar</a>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    {% if busqueda %}
+      <div class="alert alert-info">
+        <strong>Resultados de búsqueda para:</strong> "{{ busqueda }}" 
+        <small>({{ colaboradores|length }} resultado{{ colaboradores|length|pluralize }})</small>
+      </div>
+    {% endif %}
+
+    <table class="table table-bordered table-striped" style="background-color: #e3f2fd;">
+      <thead class="table-primary">
+        <tr>
+          <th>ID</th>
+          <th>Nombre completo</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Nro Documento</th>
+          <th>Dirección</th>
+          <th>Estado</th>
+          <th>Rol</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if colaboradores %}
+          {% for colab in colaboradores %}
+          <tr>
+            <td>{{ colab.idcolaboradores }}</td>
+                      <td>{{ colab.idpersonas.nombres }} {{ colab.idpersonas.apellido1 }} {{ colab.idpersonas.apellido2 }}</td>
+                      <td>{{ colab.idpersonas.telefono }}</td>
+                      <td>{{ colab.idpersonas.correo }}</td>
+                      <td>{{ colab.idpersonas.nrodoc }}</td>
+                      <td>{{ colab.direccion }}</td>
+                      <td>{{ colab.idestados_colaboradores.nomtipo }}</td>
+                      <td>{{ colab.idroles.nomroles }}</td>
+            <td>
+              <a href="{% url 'editar_trabajador' colab.idcolaboradores %}" class="btn btn-info btn-sm">Editar</a>
+              <a href="{% url 'dar_baja_trabajador' colab.idcolaboradores %}" class="btn btn-warning btn-sm">Dar baja</a>
+
+
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="9" class="text-center text-muted">
+              {% if busqueda %}
+                No se encontraron colaboradores que coincidan con "{{ busqueda }}"
+              {% else %}
+                No hay colaboradores registrados
+              {% endif %}
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const busquedaInput = document.querySelector('input[name="busqueda"]');
+    
+    // Opcional: búsqueda automática al escribir (con delay)
+    let searchTimeout;
+    busquedaInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(function() {
+            // Solo buscar si hay al menos 2 caracteres o está vacío
+            if (busquedaInput.value.length >= 2 || busquedaInput.value.length === 0) {
+                busquedaInput.form.submit();
+            }
+        }, 500); // Esperar 500ms después de que el usuario deje de escribir
+    });
+    
+    // Limpiar búsqueda con Enter en campo vacío
+    busquedaInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && this.value.trim() === '') {
+            window.location.href = "{% url 'trabajadores' %}";
+        }
+    });
+});
+</script>
+{% endblock %}

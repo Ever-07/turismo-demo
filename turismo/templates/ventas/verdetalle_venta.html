@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Detalle de Venta{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-header bg-primary text-white fw-bold">
+    📄 Detalle de la Venta
+  </div>
+  <div class="card-body">
+    
+    <fieldset class="border p-3 mb-4 rounded">
+      <legend class="float-none w-auto px-2 text-primary">🧾 Datos de la Venta</legend>
+      {% include 'ventas/forms_venta.html' with formulario=forms_venta solo_lectura=True %}
+    </fieldset>
+
+    <div class="d-flex justify-content-between">
+      <a href="{% url 'ventas' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left-circle"></i> Volver
+      </a>
+      <a href="{% url 'editar_venta' venta.idventas %}" class="btn btn-primary">
+        <i class="bi bi-pencil-square"></i> Editar
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

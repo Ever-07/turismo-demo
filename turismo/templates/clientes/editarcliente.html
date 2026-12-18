@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar Cliente{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header">✏️ Editar Cliente</div>
+  <div class="card-body">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Mostrar tipo de cliente -->
+      <div class="mb-3">
+        <label class="form-label fw-bold">Tipo de cliente</label>
+        <input type="text" class="form-control" value="{{ tipo_cliente }}" readonly>
+      </div>
+
+      <div class="row">
+        <!-- Panel izquierdo: Persona o Empresa -->
+        <div class="col-md-6">
+          <fieldset class="border p-3 mb-4 h-100">
+            <legend class="float-none w-auto px-2 text-primary">
+              {% if tipo_cliente == "Natural" %}
+                Datos personales
+              {% else %}
+                Datos de la empresa
+              {% endif %}
+            </legend>
+            {% if tipo_cliente == "Natural" %}
+              {% include 'clientes/formcliente.html' with formulario=form_persona %}
+            {% else %}
+              {% include 'clientes/formcliente.html' with formulario=form_empresa %}
+            {% endif %}
+          </fieldset>
+        </div>
+
+        <!-- Panel derecho: Datos generales del cliente -->
+        <div class="col-md-6">
+          <fieldset class="border p-3 mb-4 h-100">
+            <legend class="float-none w-auto px-2 text-primary">Datos generales del cliente</legend>
+            {% include 'clientes/formcliente.html' with formulario=form_cliente %}
+          </fieldset>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'clientes' %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left-circle"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i> Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{% static 'js/restricciones.js' %}"></script>
+
+
+{% endblock %}
+

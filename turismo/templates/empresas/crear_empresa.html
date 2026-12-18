@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Registrar Empresa{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-header">
+    {% if return_to == 'crear_proveedor' %}
+      Agregar Nueva Empresa para Proveedor
+    {% else %}
+      Registrar Nueva Empresa
+    {% endif %}
+  </div>
+  <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+    {% if return_to == 'crear_proveedor' %}
+      <div class="alert alert-info d-flex align-items-center" role="alert">
+        <i class="bi bi-info-circle me-2"></i>
+        <div>
+          <strong>Información:</strong> Una vez que cree la empresa, regresará automáticamente al formulario de proveedor donde podrá seleccionar la empresa recién creada.
+        </div>
+      </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      
+      <h4 class="mb-4 text-success"><i class="bi bi-building-fill"></i> Registrar Empresa</h4>
+
+      <fieldset class="border p-3 mb-4">
+        <legend class="float-none w-auto px-2 text-success">Datos de la Empresa</legend>
+        
+        <!-- Formulario usando template parcial -->
+        {% include 'empresas/form_empresa.html' with formulario=form_empresa %}
+      </fieldset>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% if return_to == 'crear_proveedor' %}{% url 'crear_proveedores' %}{% else %}{% url 'proveedores' %}{% endif %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left-circle"></i> 
+          {% if return_to == 'crear_proveedor' %}
+            Volver a Proveedor
+          {% else %}
+            Cancelar
+          {% endif %}
+        </a>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i> 
+          {% if return_to == 'crear_proveedor' %}
+            Guardar y Continuar
+          {% else %}
+            Guardar Empresa
+          {% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
